@@ -378,7 +378,8 @@ app.get("/api/update", (req, res) => {
     last_updated: status.last_updated,
     status: status.status,
     total_valid: status.total_valid,
-    last_looted_at: status.last_looted_at
+    last_looted_at: status.last_looted_at,
+    manufacturers: status.manufacturers
   });
 });
 

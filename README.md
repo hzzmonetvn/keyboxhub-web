@@ -58,7 +58,8 @@ Người xem có thể thêm nguồn HTTPS ngay trên trang chủ, **không cầ
 
 | API | Quyền | Công dụng |
 | --- | --- | --- |
-| `GET /api/status` | Công khai | Trạng thái `strong`, `device` hoặc `unavailable` và metadata keybox |
+| `GET /api/status` | Công khai | Trạng thái `strong`, `device` hoặc `unavailable`, metadata keybox và số key theo hãng (`manufacturers`) |
+| `GET /api/update` | Công khai | Bản rút gọn của `/api/status` cho client chỉ cần mốc cập nhật và số key theo hãng |
 | `GET /api/logs` | Công khai | Sự kiện gần đây; phân biệt `expired`, `invalid` và `banned` |
 | `GET /api/download?profile=rkp` | Công khai | Tải theo profile; hỗ trợ `hw`, `id` |
 | `POST /api/upload`, `/api/repair` | Công khai, giới hạn IP | Kiểm tra/tải lên và sửa XML |

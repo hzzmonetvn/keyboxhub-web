@@ -131,6 +131,8 @@ test("status, download, update, report threshold with auth token", async () => {
   assert.ok(kbItem.certificate_count >= 1);
   assert.ok(Array.isArray(kbItem.algorithms));
   assert.ok(Array.isArray(kbItem.certificate_details));
+  assert.equal(typeof status.manufacturers, "object");
+  assert.equal(status.manufacturers.Unknown, 1);
 
   for (const query of ["", "?direct=1", "?format=json", `?id=${id}`]) {
     const dl = await fetch(s.base + "/api/download" + query, { redirect: "manual" });
@@ -141,6 +143,7 @@ test("status, download, update, report threshold with auth token", async () => {
   const upd = await (await fetch(s.base + "/api/update")).json();
   assert.equal(upd.status, "strong");
   assert.ok(upd.last_updated);
+  assert.deepEqual(upd.manufacturers, { Unknown: 1 });
 
   // Unauthenticated report should be rejected with 401
   const unauthRes = await postJson(s.base, "/api/report", { id });

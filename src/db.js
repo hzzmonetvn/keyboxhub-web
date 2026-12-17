@@ -895,6 +895,11 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
   });
 
   const cdnEnabled = isCdnEnabled();
+  const manufacturers = {};
+  for (const key of keyboxes) {
+    const name = key.manufacturer || "Unknown";
+    manufacturers[name] = (manufacturers[name] || 0) + 1;
+  }
   return {
     status: overallStatus,
     total_valid: totalValid,
@@ -906,6 +911,7 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
     total_keys: counts.total_keys || 0,
     last_updated: lastUpdated,
     last_looted_at: lastLooted,
+    manufacturers,
     cdn_enabled: cdnEnabled,
     cdn_downloads: cdnEnabled ? {
       default: getSyncedDownloadUrl({ profile: "default" }),
