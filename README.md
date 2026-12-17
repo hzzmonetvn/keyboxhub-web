@@ -79,6 +79,8 @@ API bảo vệ dùng `Authorization: Bearer <token>`. Các endpoint cấu hình/
 
 Thông báo chung được cấu hình trong `/admin`; không tự lấy đích gửi từ môi trường hay subscriber cũ. Sự kiện gồm `keybox.added`, `keybox.banned`, `keybox.status_changed`. Payload thông báo chỉ chứa metadata, không chứa XML, private key hoặc IP. Gửi nền có timeout; không có hàng đợi lưu bền hoặc retry.
 
+Mỗi sự kiện mang đủ dữ liệu để bên nhận cập nhật trạng thái mà không phải gọi lại API: `keybox.manufacturer`, `is_rkp`, `last_checked_at`, mảng `serials`, và `certificate` gồm `overall`, `root`, `chain_valid`, `leaf_serial`, `expires_at`, `revocation`. Với sự kiện `banned`, `certificate` lấy từ lần kiểm tra đã kết luận key hỏng, nên `revocation`/`overall` phản ánh đúng lý do bị loại chứ không phải trạng thái tốt trước đó.
+
 Bot Telegram tải keybox là module riêng: ưu tiên `TELEGRAM_BOT_TOKEN` trong môi trường, sau đó token bot của subscriber cũ nếu có. Bot hỗ trợ `/status`, `/list`, `/keybox`, `/help`. Long polling có thể khởi động cùng dịch vụ nếu đã cấu hình token; không bật trên môi trường kiểm thử với thông tin thật.
 
 Tin nhắn dùng HTML của Telegram: `/status` tóm tắt pool kèm thanh tỉ lệ theo hãng, `/list` ghi hãng trên từng keybox, caption của file gửi kèm ghi hãng của đúng key đó. `/status` và `/list` có nút inline chuyển qua lại; nút được xử lý qua `callback_query` trong cùng long-polling loop.

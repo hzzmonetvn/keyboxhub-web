@@ -110,6 +110,11 @@ test("new upload/source keys notify once; duplicates and unchanged rechecks stay
   assert.ok(options.signal instanceof AbortSignal);
   assert.equal(body.keybox.xml_content, undefined);
   assert.equal(body.keybox.created_ip, undefined);
+  assert.equal(body.keybox.manufacturer, null);
+  assert.equal(body.keybox.is_rkp, false);
+  assert.ok(Array.isArray(body.keybox.serials));
+  assert.ok(body.keybox.serials.length > 0);
+  assert.ok("last_checked_at" in body.keybox);
   assert.ok(!JSON.stringify(body).includes("PRIVATE KEY"));
   assert.ok(!JSON.stringify(body).includes("private-ip"));
 });
@@ -139,6 +144,8 @@ test("revocation notifies once and deletes keybox immediately", async t => {
   assert.equal(requests[1].body.previous_status, "strong");
   assert.equal(requests[1].body.keybox.status, "banned");
   assert.equal(requests[1].body.system_status.total_keys, 0);
+  assert.equal(requests[1].body.keybox.certificate.revocation, "fail");
+  assert.ok(requests[1].body.keybox.last_checked_at);
   assert.equal(database.getAllKeyboxesPublic().length, 0);
 });
 

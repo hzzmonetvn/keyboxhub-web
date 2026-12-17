@@ -1024,7 +1024,13 @@ export async function recheckAllKeysInDb(trustData, now = new Date()) {
           db.prepare("DELETE FROM keyboxes WHERE id = ?").run(k.id);
           touchLastUpdated();
         })();
-        const snapshot = { ...k, status, banned_at: status === "banned" ? nowIso : null };
+        const snapshot = {
+          ...k,
+          status,
+          banned_at: status === "banned" ? nowIso : null,
+          check_result: JSON.stringify(analysis),
+          last_checked_at: nowIso
+        };
         const event = status === "banned" ? "keybox.banned" : "keybox.status_changed";
         void notifyKeyboxEvent(event, snapshot, k.status, getSystemStatus());
         continue;

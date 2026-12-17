@@ -25,6 +25,42 @@ async function postNotification(channel, url, body, headers = {}) {
   }
 }
 
+function readCheckResult(keybox) {
+  if (!keybox?.check_result) return {};
+  if (typeof keybox.check_result === "object") return keybox.check_result;
+  try {
+    return JSON.parse(keybox.check_result);
+  } catch {
+    return {};
+  }
+}
+
+function readSerials(keybox) {
+  if (!keybox?.serials) return [];
+  if (Array.isArray(keybox.serials)) return keybox.serials;
+  try {
+    const parsed = JSON.parse(keybox.serials);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function readCertificateSummary(parsed) {
+  const key = parsed?.keyboxes?.[0]?.keys?.[0];
+  if (!key) return null;
+  const leaf = key.certificates?.[0];
+  return {
+    overall: parsed.overall ?? null,
+    root: key.root?.label ?? null,
+    root_level: key.root?.level ?? null,
+    chain_valid: key.chain?.valid ?? null,
+    leaf_serial: leaf?.serialHex ?? null,
+    expires_at: leaf?.notAfter ?? null,
+    revocation: key.revocation?.status ?? null
+  };
+}
+
 export async function notifyKeyboxEvent(event, keybox, previousStatus = null, systemStatus = {}) {
   const results = await Promise.all(getNotificationTargets().map(config =>
     sendKeyboxNotification(config, event, keybox, previousStatus, systemStatus)
@@ -38,6 +74,7 @@ export async function sendKeyboxNotification(config, event, keybox, previousStat
   const chatId = config.telegram_chat_id;
   if (!webhookUrl && !(botToken && chatId)) return [];
 
+  const parsed = readCheckResult(keybox);
   const payload = {
     event_id: randomUUID(),
     event,
@@ -49,9 +86,14 @@ export async function sendKeyboxNotification(config, event, keybox, previousStat
       algorithm: keybox.algorithm,
       status: keybox.status,
       is_softbanned: keybox.is_softbanned === 1,
+      is_rkp: keybox.is_rkp === 1,
+      manufacturer: parsed.manufacturer || null,
       source: keybox.source || "user_upload",
       uploaded_at: keybox.uploaded_at,
-      banned_at: keybox.banned_at
+      last_checked_at: keybox.last_checked_at,
+      banned_at: keybox.banned_at,
+      serials: readSerials(keybox),
+      certificate: readCertificateSummary(parsed)
     },
     system_status: systemStatus
   };
