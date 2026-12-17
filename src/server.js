@@ -2,13 +2,14 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import AdmZip from "adm-zip";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { 
   initDb,
   addKeyboxSkipDuplicate,
   getRandomValidKeybox,
-  getKeyboxById,
+  isDownloadableKeyboxId,
   getKeyboxByFilter,
   getAllKeyboxesPublic,
   getRecentKeyboxLogs,
@@ -20,14 +21,23 @@ import {
   getAllSources,
   addSource,
   toggleSource,
-  applyKeyboxWatermark, updateSource, deleteSource, deleteKeybox
+  applyKeyboxWatermark, updateSource, deleteSource, deleteKeybox,
+  onKeyboxesChanged,
+  getAllValidKeyboxesForCdn
 } from "./db.js";
+import {
+  configureCdnProvider,
+  scheduleCdnSync,
+  syncKeyboxesToCdn,
+  getSyncedDownloadUrl,
+  getCdnStatusSummary
+} from "./cdn-storage.js";
 import { trustManager } from "./trust-manager.js";
 import { analyzeKeybox, decodeKeyboxBytes, parseKeyboxXml } from "./analyzer.js";
 import { repairKeybox } from "./repairer.js";
 import { startPeriodicCheck, runFullHourlyCycle, configureIntervals } from "./cron.js";
 import { initSiteSettings, getSiteSettings, saveSiteSettings } from "./site-settings.js";
-import { fetchAndLootThirdPartySources, normaliseKeyboxBody } from "./source-fetcher.js";
+import { fetchAndLootThirdPartySources, normaliseKeyboxBody, normaliseTelegramChannelUrl } from "./source-fetcher.js";
 import { initNotificationSettings, getNotificationSubscriber, authorizeNotificationAdmin, getGlobalNotificationSettings, saveGlobalNotificationSettings } from "./notification-settings.js";
 import { notificationRoutes } from "./notification-routes.js";
 import { startTelegramBot, stopTelegramBot, handleTelegramUpdate, getTelegramBotToken } from "./telegram-bot.js";
@@ -279,23 +289,43 @@ app.delete("/api/admin/keys/:id", (req, res) => {
   return deleteKeybox(id) ? res.json({ success: true }) : res.status(404).json({ error: "Key not found" });
 });
 app.get("/api/admin/sources", (req, res) => res.json({ sources: getAllSources() }));
+const ALLOWED_SOURCE_TYPES = new Set(["raw_url", "specter", "telegram_channel"]);
+
 function isValidSourceUrl(value) {
   if (typeof value !== "string" || value.length > 2048) return false;
   try { const url = new URL(value); return url.protocol === "https:" && !!url.hostname && !url.username && !url.password; } catch { return false; }
 }
 
+function validateAndNormaliseSourceInput(body, requireEnabled = false) {
+  const { name, url, type, enabled } = body || {};
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100 || !ALLOWED_SOURCE_TYPES.has(type)) {
+    return null;
+  }
+  if (requireEnabled && typeof enabled !== "boolean") {
+    return null;
+  }
+  let normalizedUrl = typeof url === "string" ? url.trim() : "";
+  if (type === "telegram_channel") {
+    normalizedUrl = normaliseTelegramChannelUrl(normalizedUrl);
+    if (!normalizedUrl) return null;
+  } else if (!isValidSourceUrl(normalizedUrl)) {
+    return null;
+  }
+  return { name: name.trim(), url: normalizedUrl, type, enabled };
+}
+
 app.post("/api/admin/sources", (req, res) => {
-  const { name, url, type } = req.body || {};
-  if (typeof name !== "string" || !name.trim() || name.trim().length > 100 || !isValidSourceUrl(url) || !["raw_url", "specter"].includes(type)) return res.status(400).json({ error: "Invalid source" });
-  try { const result = addSource(name.trim(), type, url.trim()); res.status(201).json({ success: true, id: result.lastInsertRowid }); }
+  const parsed = validateAndNormaliseSourceInput(req.body);
+  if (!parsed) return res.status(400).json({ error: "Invalid source" });
+  try { const result = addSource(parsed.name, parsed.type, parsed.url); res.status(201).json({ success: true, id: result.lastInsertRowid, url: parsed.url }); }
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 app.put("/api/admin/sources/:id", (req, res) => {
   const id = Number(req.params.id);
-  const { name, url, type, enabled } = req.body || {};
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: "Invalid source ID" });
-  if (typeof name !== "string" || !name.trim() || name.trim().length > 100 || !isValidSourceUrl(url) || !["raw_url", "specter"].includes(type) || typeof enabled !== "boolean") return res.status(400).json({ error: "Invalid source" });
-  try { updateSource(id, name.trim(), url.trim(), type, enabled) ? res.json({ success: true }) : res.status(404).json({ error: "Source not found" }); }
+  const parsed = validateAndNormaliseSourceInput(req.body, true);
+  if (!parsed) return res.status(400).json({ error: "Invalid source" });
+  try { updateSource(id, parsed.name, parsed.url, parsed.type, parsed.enabled) ? res.json({ success: true }) : res.status(404).json({ error: "Source not found" }); }
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 app.delete("/api/admin/sources/:id", (req, res) => {
@@ -311,11 +341,20 @@ app.post("/api/admin/loot", async (req, res) => {
   try { const trustData = await trustManager.refreshTrustData(true); const lootResult = await fetchAndLootThirdPartySources(trustData); res.json({ success: true, lootResult, systemStatus: getSystemStatus() }); }
   catch (err) { res.status(500).json({ success: false, error: err.message }); }
 });
+app.get("/api/admin/cdn", (req, res) => res.json(getCdnStatusSummary()));
+app.post("/api/admin/cdn-sync", async (req, res) => {
+  try {
+    const result = await syncKeyboxesToCdn();
+    res.json({ success: result.synced !== false, result, cdn: getCdnStatusSummary() });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
 app.get("/admin", (req, res) => res.sendFile(join(process.cwd(), "public", "admin.html")));
 
 /**
  * GET /api/status
- * Returns system status: strong / device / banned
+ * Returns system status: strong / device / unavailable
  */
 app.get("/api/status", (req, res) => {
   res.setHeader("Cache-Control", "public, max-age=60");
@@ -470,7 +509,8 @@ app.post("/api/upload", upload.any(), async (req, res) => {
     const validCount = results.filter(r => r.success && r.status !== "banned").length;
     const strongCount = results.filter(r => r.status === "strong").length;
     const deviceCount = results.filter(r => r.status === "device").length;
-    const bannedCount = results.filter(r => r.status === "banned" || !r.success).length;
+    const rejectedCount = results.filter(r => !r.success).length;
+    const bannedCount = results.filter(r => r.status === "banned").length;
 
     // Single item response
     if (totalProcessed === 1) {
@@ -489,7 +529,7 @@ app.post("/api/upload", upload.any(), async (req, res) => {
         message: single.message || (single.success ? "Keybox uploaded successfully" : single.error),
         total_processed: 1,
         newly_added: newlyAddedCount,
-        rejected_count: bannedCount,
+        rejected_count: rejectedCount,
         valid_count: validCount,
         skipped_count: skippedCount,
         results
@@ -506,9 +546,9 @@ app.post("/api/upload", upload.any(), async (req, res) => {
       strong_count: strongCount,
       device_count: deviceCount,
       banned_count: bannedCount,
-      rejected_count: bannedCount,
+      rejected_count: rejectedCount,
       results,
-      message: `Đã xử lý ${totalProcessed} keybox: ${newlyAddedCount} thêm mới (${strongCount} strong, ${deviceCount} device), ${skippedCount} bỏ qua trùng lặp, ${bannedCount} không hợp lệ/thu hồi.`
+      message: `Đã xử lý ${totalProcessed} keybox: ${newlyAddedCount} thêm mới (${strongCount} strong, ${deviceCount} device), ${skippedCount} bỏ qua trùng lặp, ${rejectedCount} bị từ chối.`
     });
   } catch (err) {
     console.error("[Upload Error]", err);
@@ -521,47 +561,24 @@ app.post("/api/upload", upload.any(), async (req, res) => {
 
 /**
  * GET /api/download
- * Downloads a random valid keybox XML file (PRIORITIZES 'strong' keys, fallback to 'device')
+ * Redirects to an existing CDN download. Never returns keybox data from the origin.
  */
 app.get("/api/download", (req, res) => {
-  const format = req.query.format || (req.headers.accept?.includes("application/json") ? "json" : "xml");
-  const specificId = req.query.id ? parseInt(req.query.id, 10) : null;
-  const profile = req.query.profile || req.query.type || (req.query.is_rkp === "1" ? "rkp" : (req.query.is_rkp === "0" ? "hw" : null));
+  const id = req.query.id;
+  const profile = req.query.profile || req.query.type || (req.query.is_rkp === "1" ? "rkp" : (req.query.is_rkp === "0" ? "hw" : "default"));
 
-  let keybox = null;
-  if (specificId && !isNaN(specificId)) {
-    keybox = getKeyboxById(specificId);
-  } else if (profile) {
-    keybox = getKeyboxByFilter(profile);
-  } else {
-    // Strictly prioritizes 'strong' keys, fallback to 'device'
-    keybox = getRandomValidKeybox();
+  res.setHeader("Cache-Control", "no-store");
+  if (id !== undefined && (typeof id !== "string" || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))) {
+    return res.status(400).json({ error: "Invalid keybox id" });
   }
-
-  if (!keybox) {
-    return res.status(404).json({
-      error: "No valid keybox available",
-      status: "banned",
-      message: "All keyboxes are currently revoked or no keys have been uploaded yet."
-    });
+  if (id !== undefined && !isDownloadableKeyboxId(Number(id))) {
+    return res.status(404).json({ error: "No valid keybox for this id", status: "unavailable" });
   }
-
-  const watermarkedXml = applyKeyboxWatermark(keybox.xml_content, keybox);
-
-  if (format === "json") {
-    return res.json({
-      id: keybox.id,
-      status: keybox.status,
-      deviceId: keybox.device_id,
-      algorithm: keybox.algorithm,
-      xml: watermarkedXml
-    });
+  const cdnUrl = id === undefined ? getSyncedDownloadUrl({ profile }) : getSyncedDownloadUrl({ id });
+  if (!cdnUrl) {
+    return res.status(503).json({ error: "CDN download unavailable", status: "unavailable" });
   }
-
-  res.setHeader("Content-Type", "application/xml; charset=utf-8");
-  res.setHeader("Content-Disposition", 'attachment; filename="keybox.xml"');
-  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-  return res.send(watermarkedXml);
+  return res.redirect(302, cdnUrl);
 });
 
 /**
@@ -710,9 +727,9 @@ app.get("/api/sources", (req, res) => {
  * Adds a new custom 3rd-party source and immediately scans it
  */
 app.post("/api/sources", (req, res) => {
-  const { name, url, type } = req.body || {};
-  if (typeof name !== "string" || !name.trim() || name.trim().length > 100 || !isValidSourceUrl(url) || !["raw_url", "specter"].includes(type)) return res.status(400).json({ error: "Invalid source" });
-  try { const result = addSource(name.trim(), type, url.trim()); res.status(201).json({ success: true, id: result.lastInsertRowid }); }
+  const parsed = validateAndNormaliseSourceInput(req.body);
+  if (!parsed) return res.status(400).json({ error: "Invalid source" });
+  try { const result = addSource(parsed.name, parsed.type, parsed.url); res.status(201).json({ success: true, id: result.lastInsertRowid, url: parsed.url }); }
   catch (err) { res.status(400).json({ error: err.message.includes("UNIQUE") ? "Source URL already exists" : err.message }); }
 });
 
@@ -737,7 +754,22 @@ app.post("/api/telegram/webhook", async (req, res) => {
 // START SERVER
 // ==========================================
 async function main() {
+  const envPath = join(process.cwd(), ".env");
+  if (existsSync(envPath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(envPath);
+  }
   initDb();
+  configureCdnProvider({
+    getAllValidKeyboxes: getAllValidKeyboxesForCdn,
+    getRandomValidKeybox,
+    getKeyboxByFilter,
+    applyKeyboxWatermark,
+    getSystemStatus
+  });
+  onKeyboxesChanged(() => {
+    void scheduleCdnSync();
+  });
+  void scheduleCdnSync();
   initNotificationSettings();
   const settings = initSiteSettings();
   configureIntervals(settings.intervals);

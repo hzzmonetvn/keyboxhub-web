@@ -25,6 +25,18 @@ node --env-file=.env src/server.js
 
 Mặc định server lắng nghe tại `127.0.0.1:8098`; dùng reverse proxy để phục vụ HTTPS. Chỉ proxy loopback được tin cậy khi xác định IP. File trong `data/` được tạo khi chạy; SQLite, mật khẩu, token và cấu hình riêng không được đưa vào phiên bản hiện tại.
 
+### CDN tải xuống (Cloudflare R2 / S3 miễn phí)
+
+Để giảm tải và tránh DDoS trực tiếp vào VPS khi người dùng tải `keybox.xml`, cấu hình thêm các biến `KEYBOX_CDN_*` trong `.env` (tương thích Cloudflare R2 miễn phí 10GB, miễn phí egress, hoặc mọi object storage chuẩn S3):
+
+- `KEYBOX_CDN_ENDPOINT`: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+- `KEYBOX_CDN_BUCKET`: Tên bucket R2 (bật Public Development URL hoặc gắn Custom Domain)
+- `KEYBOX_CDN_ACCESS_KEY_ID` & `KEYBOX_CDN_SECRET_ACCESS_KEY`: R2 API Token (quyền Object Read & Write)
+- `KEYBOX_CDN_PUBLIC_URL`: URL công khai của bucket (ví dụ `https://dl.keybox.hzzmonet.io.vn` hoặc `https://pub-xxx.r2.dev`)
+- `KEYBOX_CDN_REGION`: `auto` (mặc định cho R2)
+
+Khi bật, mỗi lần kho keybox thay đổi (thêm mới, hạ cấp hoặc xóa key bị thu hồi), server tự đồng bộ các file `keybox.xml`, `rkp.xml`, `hw.xml`, `strong.xml`, `device.xml`, `by-id/<id>.xml` và `status.json` lên R2. `GET /api/download` chỉ trả `302` sang CDN khi có URL đã đồng bộ. Nếu chưa có URL, API trả `503` thay vì gửi XML từ server; `?direct=1` và `?format=json` không bỏ qua quy tắc này. Có thể kiểm tra trạng thái và đồng bộ thủ công qua `GET /api/admin/cdn` và `POST /api/admin/cdn-sync`.
+
 ## Quản trị
 
 Mở `/admin`, đăng nhập bằng mật khẩu quản trị. Phiên bearer chỉ giữ trong bộ nhớ trang, hết hạn sau 8 giờ hoặc khi restart.
@@ -46,7 +58,8 @@ Người xem có thể thêm nguồn HTTPS ngay trên trang chủ, **không cầ
 
 | API | Quyền | Công dụng |
 | --- | --- | --- |
-| `GET /api/status` | Công khai | Trạng thái và metadata keybox |
+| `GET /api/status` | Công khai | Trạng thái `strong`, `device` hoặc `unavailable` và metadata keybox |
+| `GET /api/logs` | Công khai | Sự kiện gần đây; phân biệt `expired`, `invalid` và `banned` |
 | `GET /api/download?profile=rkp` | Công khai | Tải theo profile; hỗ trợ `hw`, `id` |
 | `POST /api/upload`, `/api/repair` | Công khai, giới hạn IP | Kiểm tra/tải lên và sửa XML |
 | `GET/POST /api/sources` | Công khai, POST giới hạn IP | Danh sách/thêm nguồn |

@@ -58,7 +58,6 @@ test("buildStatusText formats system counts accurately", () => {
     strong_count: 2,
     device_count: 1,
     softbanned_count: 0,
-    banned_count: 2,
     last_updated: "2026-10-22T06:00:00.000Z"
   });
 
@@ -66,12 +65,12 @@ test("buildStatusText formats system counts accurately", () => {
   assert.ok(text.includes("3</b> / 5"));
   assert.ok(text.includes("Strong: <b>2</b>"));
   assert.ok(text.includes("Device: <b>1</b>"));
-  assert.ok(text.includes("Revoked / Ban: <b>2</b>"));
+  assert.ok(!text.includes("Revoked:"));
 });
 
 test("buildListText handles empty and populated keybox lists", () => {
   const empty = buildListText([]);
-  assert.ok(empty.includes("Hiện không có keybox nào khả dụng"));
+  assert.ok(empty.includes("No working keyboxes available"));
 
   const list = buildListText([
     { id: 10, status: "strong", is_rkp: true, device_id: "dev-10" },
@@ -159,14 +158,14 @@ test("handleTelegramUpdate processes commands and sends responses", async () => 
       message: { text: "/status", chat: { id: 100, type: "private" } }
     });
     assert.equal(sentMessages.length, 1);
-    assert.ok(sentMessages[0].body.text.includes("Trạng thái hệ thống"));
+    assert.ok(sentMessages[0].body.text.includes("Pool Status"));
 
     // 2. /list command with bot mention
     await handleTelegramUpdate(fakeToken, {
       message: { text: "/list@keyboxtrackerbot", chat: { id: 100, type: "group" } }
     });
     assert.equal(sentMessages.length, 2);
-    assert.ok(sentMessages[1].body.text.includes("Danh sách Keybox khả dụng"));
+    assert.ok(sentMessages[1].body.text.includes("Available Keyboxes"));
 
     // 3. /keybox command
     await handleTelegramUpdate(fakeToken, {
@@ -186,7 +185,7 @@ test("handleTelegramUpdate processes commands and sends responses", async () => 
       message: { text: "/unknown", chat: { id: 100, type: "private" } }
     });
     assert.equal(sentMessages.length, 4);
-    assert.ok(sentMessages[3].body.text.includes("Lệnh không hợp lệ"));
+    assert.ok(sentMessages[3].body.text.includes("Unknown command"));
   } finally {
     globalThis.fetch = originalFetch;
   }

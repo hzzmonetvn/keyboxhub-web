@@ -39,81 +39,80 @@ export function htmlEscape(str) {
 
 export function buildHelpText() {
   return [
-    `🤖 <b>Keybox Hub Bot — Hướng dẫn sử dụng</b>`,
+    `🤖 <b>Keybox Hub Bot</b>`,
     ``,
-    `Bot cung cấp dịch vụ tra cứu và tải keybox dự phòng khi web gặp sự cố:`,
+    `Grab a working keybox straight from Telegram whenever you need one:`,
     ``,
-    `• <code>/status</code> - Xem trạng thái hệ thống và số lượng keybox`,
-    `• <code>/list</code> - Danh sách các keybox đang hoạt động`,
-    `• <code>/keybox</code> (hoặc <code>/keybox none</code>) - Tải ngẫu nhiên 1 keybox tốt nhất`,
-    `• <code>/keybox rkp</code> - Tải keybox chuẩn RKP (Google ECDSA Root)`,
-    `• <code>/keybox hw</code> - Tải keybox chuẩn Strong Integrity (Hardware)`,
-    `• <code>/keybox device</code> - Tải keybox chuẩn Device Integrity`,
-    `• <code>/keybox &lt;id&gt;</code> - Tải keybox theo ID cụ thể (ví dụ: <code>/keybox 80</code>)`,
-    `• <code>/help</code> - Hiển thị hướng dẫn này`
+    `• <code>/status</code> — Check current pool status &amp; counts`,
+    `• <code>/list</code> — See all available keyboxes`,
+    `• <code>/keybox</code> (or <code>/keybox none</code>) — Download the best available keybox`,
+    `• <code>/keybox rkp</code> — Download an RKP keybox (Google ECDSA root)`,
+    `• <code>/keybox hw</code> — Download a hardware OEM keybox`,
+    `• <code>/keybox device</code> — Download a Device Integrity keybox`,
+    `• <code>/keybox &lt;id&gt;</code> — Download a specific keybox by ID (e.g. <code>/keybox 80</code>)`,
+    `• <code>/help</code> — Show this message`
   ].join("\n");
 }
 
 export function buildStatusText(status) {
   const statusBadge = (status.status || "UNKNOWN").toUpperCase();
   const lastUpdated = status.last_updated
-    ? new Date(status.last_updated).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
+    ? `${new Date(status.last_updated).toISOString().replace("T", " ").slice(0, 19)} UTC`
     : "N/A";
 
   return [
-    `📊 <b>Keybox Hub — Trạng thái hệ thống</b>`,
+    `📊 <b>Keybox Hub — Pool Status</b>`,
     ``,
-    `• Đánh giá chung: <b>${statusBadge}</b>`,
-    `• Tổng keybox khả dụng: <b>${status.total_valid || 0}</b> / ${status.total_keys || 0}`,
+    `• Overall: <b>${statusBadge}</b>`,
+    `• Available: <b>${status.total_valid || 0}</b> / ${status.total_keys || 0}`,
     `  ├─ Strong: <b>${status.strong_count || 0}</b>`,
     `  ├─ Device: <b>${status.device_count || 0}</b>`,
-    `  ├─ Softbanned: <b>${status.softbanned_count || 0}</b>`,
-    `  └─ Revoked / Ban: <b>${status.banned_count || 0}</b>`,
-    `• Cập nhật lần cuối: <code>${htmlEscape(lastUpdated)}</code>`,
+    `  └─ Softbanned: <b>${status.softbanned_count || 0}</b>`,
+    `• Updated: <code>${htmlEscape(lastUpdated)}</code>`,
     ``,
-    `💡 <i>Gõ /list để xem danh sách hoặc /keybox để tải.</i>`
+    `Use /list to browse keys or /keybox to grab one.`
   ].join("\n");
 }
 
 export function buildListText(keyboxes) {
   if (!keyboxes || keyboxes.length === 0) {
-    return "⚠️ <i>Hiện không có keybox nào khả dụng trên hệ thống.</i>";
+    return "⚠️ <i>No working keyboxes available right now. Check back soon.</i>";
   }
 
   const lines = [
-    `📋 <b>Danh sách Keybox khả dụng (${keyboxes.length}):</b>`,
+    `📋 <b>Available Keyboxes (${keyboxes.length})</b>`,
     ``
   ];
 
   for (const kb of keyboxes) {
     const typeTag = kb.is_rkp ? "RKP" : "HW";
     const statusTag = (kb.status || "UNKNOWN").toUpperCase();
-    const deviceName = kb.device_id || kb.name || "Unknown Device";
+    const deviceName = kb.device_id || kb.name || "Unknown device";
     lines.push(`• <b>#${kb.id}</b> | <b>${statusTag}</b> [${typeTag}]`);
-    lines.push(`  ├ Thiết bị: <code>${htmlEscape(deviceName)}</code>`);
-    lines.push(`  └ Lệnh tải: <code>/keybox ${kb.id}</code>`);
+    lines.push(`  ├ Device: <code>${htmlEscape(deviceName)}</code>`);
+    lines.push(`  └ Download: <code>/keybox ${kb.id}</code>`);
   }
 
   lines.push(``);
-  lines.push(`💡 <i>Lệnh tắt: /keybox rkp, /keybox hw, /keybox device, /keybox none</i>`);
+  lines.push(`Shortcuts: <code>/keybox rkp</code>, <code>/keybox hw</code>, <code>/keybox device</code>, <code>/keybox none</code>`);
   return lines.join("\n");
 }
 
 export function buildCaption(keybox) {
   const statusUpper = (keybox.status || "VALID").toUpperCase();
   const typeTag = keybox.is_rkp ? "RKP" : "HW";
-  const device = keybox.device_id || "Unknown Device";
+  const device = keybox.device_id || "Unknown device";
   const alg = keybox.algorithm || "N/A";
   const source = keybox.source || "user_upload";
 
   return [
     `🔑 <b>Keybox #${keybox.id}</b>`,
-    `• Trạng thái: <b>${statusUpper}</b> [${typeTag}]`,
-    `• Thiết bị: <code>${htmlEscape(device)}</code>`,
-    `• Thuật toán: <code>${htmlEscape(alg)}</code>`,
-    `• Nguồn: <i>${htmlEscape(source)}</i>`,
+    `• Status: <b>${statusUpper}</b> [${typeTag}]`,
+    `• Device: <code>${htmlEscape(device)}</code>`,
+    `• Algorithm: <code>${htmlEscape(alg)}</code>`,
+    `• Source: <i>${htmlEscape(source)}</i>`,
     ``,
-    `🛡️ <i>Đã đóng dấu xác thực Keybox Hub</i>`
+    `Verified by Keybox Hub`
   ].join("\n");
 }
 
@@ -223,10 +222,10 @@ export async function handleTelegramUpdate(token, update) {
 
         if (!keybox) {
           const notFoundText = [
-            `❌ <b>Không tìm thấy keybox phù hợp</b>`,
+            `❌ <b>No matching keybox found</b>`,
             ``,
-            `Không có keybox khả dụng cho tiêu chí: <code>${htmlEscape(criteria)}</code>.`,
-            `Vui lòng gõ <code>/list</code> để xem danh sách keybox hiện có.`
+            `Nothing available for: <code>${htmlEscape(criteria)}</code>.`,
+            `Try <code>/list</code> to see what's currently in the pool.`
           ].join("\n");
           await sendMessage(token, chatId, notFoundText);
           break;
@@ -240,7 +239,7 @@ export async function handleTelegramUpdate(token, update) {
       default: {
         // In private chat, give guidance; in groups, stay silent on unknown commands
         if (msg.chat.type === "private") {
-          await sendMessage(token, chatId, "Lệnh không hợp lệ. Gõ <code>/help</code> để xem danh sách lệnh được hỗ trợ.");
+          await sendMessage(token, chatId, "Unknown command. Send <code>/help</code> to see available commands.");
         }
         break;
       }

@@ -63,18 +63,18 @@ export async function sendKeyboxNotification(config, event, keybox, previousStat
     deliveries.push(postNotification("Webhook", webhookUrl, payload, headers));
   }
   if (botToken && chatId) {
-    const title = event === "keybox.test" ? "Thông báo thử"
-      : event === "keybox.added" ? "Keybox mới được thêm"
-      : event === "keybox.banned" ? "Keybox vừa bị ban" : "Keybox đổi trạng thái";
+    const title = event === "keybox.test" ? "Test notification"
+      : event === "keybox.added" ? "New keybox added"
+      : event === "keybox.banned" ? "Keybox revoked" : "Keybox status updated";
     const status = previousStatus ? `${previousStatus} → ${keybox.status}` : keybox.status;
     const text = [
       `Keybox Hub — ${title}`,
       `Key: #${keybox.id}`,
       `Device: ${String(keybox.device_id).slice(0, 1000)}`,
-      `Trạng thái: ${status}${payload.keybox.is_softbanned ? " (Softban)" : ""}`,
-      `Nguồn: ${String(payload.keybox.source).slice(0, 1000)}`,
-      `Hiện có: ${systemStatus.strong_count} Strong / ${systemStatus.device_count} Device / ${systemStatus.banned_count} Banned`,
-      `Thời gian: ${payload.occurred_at}`
+      `Status: ${status}${payload.keybox.is_softbanned ? " (Softban)" : ""}`,
+      `Source: ${String(payload.keybox.source).slice(0, 1000)}`,
+      `Pool: ${systemStatus.strong_count} Strong / ${systemStatus.device_count} Device`,
+      `Time: ${payload.occurred_at}`
     ].join("\n");
     deliveries.push(postNotification("Telegram", `https://api.telegram.org/bot${botToken}/sendMessage`, {
       chat_id: chatId,

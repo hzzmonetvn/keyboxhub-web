@@ -444,7 +444,9 @@ export async function analyzeKeybox(xmlText, trustData, now = new Date()) {
           let status = "pass";
           let message = `Certificate #${idx + 1} (${role}) within validity period`;
           if (now < nb) { status = "fail"; message = `Certificate #${idx + 1} (${role}) not yet valid`; }
-          if (now > na) { status = "fail"; message = `Certificate #${idx + 1} (${role}) expired`; }
+          if (now > na) {
+            return { status: "fail", reason: "expired", message: `Certificate #${idx + 1} (${role}) expired`, serialHex: cert.serialHex };
+          }
           return { status, message, serialHex: cert.serialHex };
         });
         keyOut.chain.checks.push(...timeChecks);
@@ -495,7 +497,9 @@ export async function analyzeKeybox(xmlText, trustData, now = new Date()) {
         if (keyOut.revocation.hits.length) {
           keyOut.revocation.status = "fail";
           keyOut.status = worse(keyOut.status, "fail");
-          keyOut.errors.push("Certificate has been revoked by Google CRL");
+          keyOut.errors.push(keyOut.revocation.hits.some(hit => hit.status === "REVOKED")
+            ? "Certificate has been revoked by Google CRL"
+            : "Certificate is listed by Google CRL without a confirmed revocation");
         }
       } catch (error) {
         keyOut.status = "error";

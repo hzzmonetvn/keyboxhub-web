@@ -63,6 +63,7 @@ test("batch of only rejected keys returns 422 and stores nothing", async () => {
   const data = await res.json();
   assert.equal(res.status, 422);
   assert.equal(data.rejected_count, 2);
+  assert.equal(data.banned_count, 0);
   assert.equal(count(), 0);
 });
 

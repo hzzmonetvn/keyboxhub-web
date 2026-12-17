@@ -4,8 +4,21 @@ import { mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { analyzeKeybox, evaluateIsRkp, calculateKeyboxQualityScore, formatCanonicalKeyboxXml } from "./analyzer.js";
 import { notifyKeyboxEvent } from "./notifications.js";
+import { getSyncedDownloadUrl, isCdnEnabled } from "./cdn-storage.js";
 
 let db = null;
+const changeListeners = new Set();
+
+export function onKeyboxesChanged(listener) {
+  changeListeners.add(listener);
+  return () => changeListeners.delete(listener);
+}
+
+function emitKeyboxesChanged() {
+  for (const listener of changeListeners) {
+    try { listener(); } catch (err) { console.warn("[DB] Change listener error:", err.message); }
+  }
+}
 
 export function initDb() {
   const dataDir = join(process.cwd(), "data");
@@ -36,7 +49,7 @@ export function initDb() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       device_id TEXT NOT NULL,
       serial TEXT NOT NULL,
-      status TEXT NOT NULL CHECK(status IN ('added', 'device', 'banned')),
+      status TEXT NOT NULL CHECK(status IN ('added', 'device', 'banned', 'expired', 'invalid')),
       created_at TEXT NOT NULL
     );
 
@@ -56,13 +69,31 @@ export function initDb() {
     CREATE TABLE IF NOT EXISTS sources (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
-      type TEXT NOT NULL, -- 'specter', 'raw_url'
+      type TEXT NOT NULL, -- 'specter', 'raw_url', 'telegram_channel'
       url TEXT NOT NULL UNIQUE,
       enabled INTEGER DEFAULT 1,
       last_fetched_at TEXT,
       last_status TEXT
     );
   `);
+
+  // SQLite cannot alter an existing CHECK constraint in place.
+  const logsSchema = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'keybox_logs'").get().sql;
+  if (!logsSchema.includes("'expired'")) {
+    db.transaction(() => db.exec(`
+      ALTER TABLE keybox_logs RENAME TO keybox_logs_legacy;
+      CREATE TABLE keybox_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        device_id TEXT NOT NULL,
+        serial TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('added', 'device', 'banned', 'expired', 'invalid')),
+        created_at TEXT NOT NULL
+      );
+      INSERT INTO keybox_logs (id, device_id, serial, status, created_at)
+        SELECT id, device_id, serial, status, created_at FROM keybox_logs_legacy;
+      DROP TABLE keybox_logs_legacy;
+    `))();
+  }
 
   // Schema migrations
   try {
@@ -146,6 +177,14 @@ export function initDb() {
     { name: "TrickBox (GueRapii / Charlie)", type: "raw_url", url: "https://raw.githubusercontent.com/GueRapii/randommodulesfiles/main/file.enc" },
     { name: "GreyElaina / Gist", type: "raw_url", url: "https://gist.githubusercontent.com/GreyElaina/2401596f3b8a01f8602768ad5221e2fd/raw/kb_b.xml" },
     { name: "mywoopies / mejson", type: "raw_url", url: "https://raw.githubusercontent.com/mywoopies/mejson/refs/heads/main/keystore.xml" },
+    { name: "Integrity-Box (MeowDump Megatron)", type: "raw_url", url: "https://github.com/MeowDump/Integrity-Box/releases/download/archive/Megatron" },
+    { name: "Evolution X (Gitea)", type: "raw_url", url: "https://gitea.com/Evolution-X/keybox/raw/branch/main/keybox.xml" },
+    { name: "lucnguyen06 / keybox", type: "raw_url", url: "https://raw.githubusercontent.com/lucnguyen06/keybox/main/keybox/keybox.xml" },
+    { name: "HihiKeybox", type: "raw_url", url: "https://raw.githubusercontent.com/soctrungkien/1HzH9Axaj/main/kezz" },
+    { name: "DerpFest-AOSP", type: "raw_url", url: "https://raw.githubusercontent.com/DerpFest-AOSP/DerpSite/refs/heads/master/public/keybox.xml" },
+    { name: "Kaorios Toolbox (Wuang26)", type: "raw_url", url: "https://raw.githubusercontent.com/Wuang26/Kaorios-Toolbox/refs/heads/main/Toolbox-data/Keybox.xml" },
+    { name: "KOWX712 Tricky Addon (.extra)", type: "raw_url", url: "https://raw.githubusercontent.com/KOWX712/Tricky-Addon-Update-Target-List/keybox/.extra" },
+    { name: "Strong Keybox Official (@keyboxstrong)", type: "telegram_channel", url: "https://t.me/s/keyboxstrong" },
   ];
   const insertSource = db.prepare("INSERT OR IGNORE INTO sources (name, type, url, enabled) VALUES (?, ?, ?, 1)");
   for (const s of defaultSources) {
@@ -159,6 +198,7 @@ export function initDb() {
     "https://www.davidepalma.it/pib/keybox.xml",
     "https://proxy.corsfix.com/?https://keybox.kowx712.cc/api/keyboxes",
     "http://evoker.qzz.io/key",
+    "https://keybox.kowx712.cc/api/keyboxes",
   ];
   const disableDefunct = db.prepare("UPDATE sources SET enabled = 0 WHERE url = ? AND enabled = 1");
   for (const url of defunctSources) {
@@ -273,21 +313,34 @@ export function computeKeyboxHash(analysis) {
 /**
  * Adds a new keybox, but SKIPS if duplicate by leaf serial, certificate hash, or DeviceID
  */
+function classifyRejectedKeybox(analysis) {
+  const keys = analysis.keyboxes.flatMap(kb => kb.keys);
+  if (analysis.isSpecterRevoked || keys.some(key => key.revocation?.hits?.some(hit => hit.status === "REVOKED"))) {
+    return "banned";
+  }
+  const expiredChecks = keys.flatMap(key => key.chain?.checks || []).filter(check => check.reason === "expired");
+  if (analysis.overall === "fail" && expiredChecks.length && analysis.errors.length === expiredChecks.length &&
+      analysis.errors.every(error => expiredChecks.some(check => check.message === error))) {
+    return "expired";
+  }
+  return "invalid";
+}
+
 export function addKeyboxSkipDuplicate(xmlContent, analysis, ip = "", source = "user_upload") {
   const canonicalXml = formatCanonicalKeyboxXml(xmlContent) || xmlContent;
   const isOverallPass = analysis.overall === "pass" || analysis.overall === "warn";
   if (!isOverallPass) {
-    const isRevoked = analysis.isSpecterRevoked || analysis.keyboxes.some(kb => kb.keys.some(key => key.revocation?.hits?.length));
+    const status = classifyRejectedKeybox(analysis);
     const rejectedAt = new Date().toISOString();
     const deviceId = analysis.keyboxes.map(k => k.deviceId).filter(Boolean).join(", ") || "Unknown Device";
     const serials = extractLeafSerials(analysis).serials;
-    if (isRevoked) recordKeyboxLog(deviceId, serials, "banned", rejectedAt);
+    if (status !== "invalid") recordKeyboxLog(deviceId, serials, status, rejectedAt);
     return {
       id: null,
       skipped: false,
       isNew: false,
-      isBanned: true,
-      status: isRevoked ? "banned" : "invalid",
+      isBanned: status === "banned",
+      status,
       deviceId,
       algorithm: Array.from(new Set(analysis.keyboxes.flatMap(k => k.keys.map(key => key.algorithm)))).join(", ") || "Unknown",
       reason: analysis.errors.join("; ") || "Keybox không hợp lệ. Hệ thống từ chối lưu trữ.",
@@ -361,6 +414,7 @@ export function addKeyboxSkipDuplicate(xmlContent, analysis, ip = "", source = "
 
       if (upgradedStatus === "device" && existing.status !== "device") recordKeyboxLog(deviceId, candidateSerials, "device", now);
       touchLastUpdated();
+      emitKeyboxesChanged();
       void notifyKeyboxEvent("keybox.status_changed", getKeyboxById(existing.id), existing.status, getSystemStatus());
 
       return {
@@ -474,6 +528,7 @@ export function addKeyboxSkipDuplicate(xmlContent, analysis, ip = "", source = "
 
   recordKeyboxLog(deviceId, candidateSerials, "added", now);
   touchLastUpdated();
+  emitKeyboxesChanged();
   void notifyKeyboxEvent("keybox.added", getKeyboxById(info.lastInsertRowid), null, getSystemStatus());
   return {
     id: info.lastInsertRowid,
@@ -545,6 +600,10 @@ export function getKeyboxById(id) {
   return db.prepare("SELECT * FROM keyboxes WHERE id = ?").get(id);
 }
 
+export function isDownloadableKeyboxId(id) {
+  return Boolean(db.prepare("SELECT 1 FROM keyboxes WHERE id = ? AND status IN ('strong', 'device')").get(id));
+}
+
 export function getKeyboxByFilter(criteria) {
   const norm = String(criteria || "").trim().toLowerCase();
   if (!norm || norm === "none" || norm === "random") {
@@ -611,10 +670,21 @@ export function applyKeyboxWatermark(keybox, meta = {}) {
 }
 
 export function deleteKeybox(id) {
-  return db.transaction(() => {
+  const removed = db.transaction(() => {
     db.prepare("DELETE FROM reports WHERE key_id = ?").run(id);
     return db.prepare("DELETE FROM keyboxes WHERE id = ?").run(id).changes > 0;
   })();
+  if (removed) emitKeyboxesChanged();
+  return removed;
+}
+
+export function getAllValidKeyboxesForCdn() {
+  return db.prepare(`
+    SELECT id, xml_content, status, algorithm, device_id, is_rkp, check_result
+    FROM keyboxes
+    WHERE status IN ('strong', 'device')
+    ORDER BY id DESC
+  `).all();
 }
 
 export function updateSource(id, name, url, type, enabled) {
@@ -659,6 +729,7 @@ export function getAllKeyboxesPublic() {
       last_checked_at: r.last_checked_at,
       banned_at: r.banned_at,
       source: r.source || "user_upload",
+      download_url: getSyncedDownloadUrl({ id: r.id }) || `/api/download?id=${r.id}`,
       check_summary: {
         overall: parsedCheck.overall,
         isSoftbanned: !!parsedCheck.isSoftbanned,
@@ -710,6 +781,7 @@ export function reportKeybox(keyId, reporterIp = "") {
   })();
   touchLastUpdated();
   if (newStatus !== key.status) {
+    emitKeyboxesChanged();
     void notifyKeyboxEvent("keybox.status_changed", getKeyboxById(keyId), key.status, getSystemStatus());
   }
 
@@ -727,7 +799,6 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
     SELECT
       SUM(CASE WHEN status = 'strong' THEN 1 ELSE 0 END) AS strong_count,
       SUM(CASE WHEN status = 'device' THEN 1 ELSE 0 END) AS device_count,
-      SUM(CASE WHEN status = 'banned' THEN 1 ELSE 0 END) AS banned_count,
       SUM(CASE WHEN is_softbanned = 1 THEN 1 ELSE 0 END) AS softbanned_count,
       SUM(CASE WHEN status IN ('strong', 'device') AND is_rkp = 1 THEN 1 ELSE 0 END) AS rkp_valid_count,
       SUM(CASE WHEN status IN ('strong', 'device') AND (is_rkp = 0 OR is_rkp IS NULL) THEN 1 ELSE 0 END) AS hw_valid_count,
@@ -737,13 +808,12 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
 
   const strongCount = counts.strong_count || 0;
   const deviceCount = counts.device_count || 0;
-  const bannedCount = counts.banned_count || 0;
   const softbannedCount = counts.softbanned_count || 0;
   const totalRkpValid = counts.rkp_valid_count || 0;
   const totalHwValid = counts.hw_valid_count || 0;
   const totalValid = strongCount + deviceCount;
 
-  let overallStatus = "banned";
+  let overallStatus = "unavailable";
   if (strongCount > 0) {
     overallStatus = "strong";
   } else if (deviceCount > 0) {
@@ -804,7 +874,7 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
       name = `Keybox #${r.id} (${r.source || "user_upload"})`;
     }
 
-    const downloadUrl = `${cleanBaseUrl}/api/download?id=${r.id}`;
+    const downloadUrl = getSyncedDownloadUrl({ id: r.id }) || `${cleanBaseUrl}/api/download?id=${r.id}`;
 
     return {
       id: r.id,
@@ -822,6 +892,7 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
     };
   });
 
+  const cdnEnabled = isCdnEnabled();
   return {
     status: overallStatus,
     total_valid: totalValid,
@@ -829,11 +900,16 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
     total_rkp_valid: totalRkpValid,
     strong_count: strongCount,
     device_count: deviceCount,
-    banned_count: bannedCount,
     softbanned_count: softbannedCount,
     total_keys: counts.total_keys || 0,
     last_updated: lastUpdated,
     last_looted_at: lastLooted,
+    cdn_enabled: cdnEnabled,
+    cdn_downloads: cdnEnabled ? {
+      default: getSyncedDownloadUrl({ profile: "default" }),
+      rkp: getSyncedDownloadUrl({ profile: "rkp" }),
+      hw: getSyncedDownloadUrl({ profile: "hw" })
+    } : null,
     keyboxes
   };
 }
@@ -867,19 +943,21 @@ export function cleanupOldBannedKeys() {
   if (info.changes > 0) {
     db.prepare("DELETE FROM reports WHERE key_id NOT IN (SELECT id FROM keyboxes)").run();
     touchLastUpdated();
+    emitKeyboxesChanged();
     console.log(`[DB Cleanup] Removed ${info.changes} revoked keyboxes.`);
   }
 
   return info.changes;
 }
 
-export async function recheckAllKeysInDb(trustData) {
+export async function recheckAllKeysInDb(trustData, now = new Date()) {
   console.log("[DB] Starting recheck of all keyboxes in database with latest Google attestation status & Specter catalog...");
   const keys = db.prepare("SELECT * FROM keyboxes").all();
-  const now = new Date();
   const nowIso = now.toISOString();
   let updatedCount = 0;
   let bannedCount = 0;
+  let expiredCount = 0;
+  let invalidCount = 0;
   let softbannedCount = 0;
 
   for (const k of keys) {
@@ -892,17 +970,23 @@ export async function recheckAllKeysInDb(trustData) {
       const keyHash = computeKeyboxHash(analysis);
 
       if (!isOverallPass) {
-        bannedCount++;
+        const status = classifyRejectedKeybox(analysis);
+        if (status === "banned") bannedCount++;
+        else if (status === "expired") expiredCount++;
+        else invalidCount++;
         db.transaction(() => {
-          let bannedSerials = [];
-          try { bannedSerials = JSON.parse(k.serials || "[]"); } catch {}
-          recordKeyboxLog(k.device_id, bannedSerials, "banned", nowIso);
+          let loggedSerials = serials;
+          if (!loggedSerials.length) {
+            try { loggedSerials = JSON.parse(k.serials || "[]"); } catch {}
+          }
+          recordKeyboxLog(k.device_id, loggedSerials, status, nowIso);
           db.prepare("DELETE FROM reports WHERE key_id = ?").run(k.id);
           db.prepare("DELETE FROM keyboxes WHERE id = ?").run(k.id);
           touchLastUpdated();
         })();
-        const bannedKeySnapshot = { ...k, status: "banned", banned_at: nowIso };
-        void notifyKeyboxEvent("keybox.banned", bannedKeySnapshot, k.status, getSystemStatus());
+        const snapshot = { ...k, status, banned_at: status === "banned" ? nowIso : null };
+        const event = status === "banned" ? "keybox.banned" : "keybox.status_changed";
+        void notifyKeyboxEvent(event, snapshot, k.status, getSystemStatus());
         continue;
       }
 
@@ -951,6 +1035,9 @@ export async function recheckAllKeysInDb(trustData) {
   const cleanedCount = cleanupOldBannedKeys();
 
   touchLastUpdated();
-  console.log(`[DB] Recheck finished: ${updatedCount} keys evaluated (${softbannedCount} softbanned), ${bannedCount} revoked and deleted immediately.`);
-  return { updatedCount, bannedCount, softbannedCount, cleanedCount };
+  if (updatedCount || bannedCount || expiredCount || invalidCount || cleanedCount) {
+    emitKeyboxesChanged();
+  }
+  console.log(`[DB] Recheck finished: ${updatedCount} valid (${softbannedCount} softbanned); removed ${bannedCount} revoked, ${expiredCount} expired, ${invalidCount} invalid.`);
+  return { updatedCount, bannedCount, expiredCount, invalidCount, softbannedCount, cleanedCount };
 }

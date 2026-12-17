@@ -172,7 +172,7 @@ test("Telegram supports chat IDs and plain text, with bounded user fields", asyn
   assert.equal(requests.length, 1);
   assert.equal(requests[0].url, "https://api.telegram.org/bot123456:test-token/sendMessage");
   assert.equal(requests[0].body.chat_id, "-1001234567890");
-  assert.match(requests[0].body.text, /Keybox vừa bị ban/);
+  assert.match(requests[0].body.text, /Keybox revoked/);
   assert.match(requests[0].body.text, /strong → banned/);
   assert.ok(requests[0].body.text.length <= 4096);
   assert.equal(requests[0].body.parse_mode, undefined);

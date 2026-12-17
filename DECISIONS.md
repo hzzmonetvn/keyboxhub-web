@@ -331,3 +331,26 @@
 - **Chosen**: Replace the two existing screenshots with the current homepage in desktop dark mode and mobile light mode with the compact navbar showing.
 - **Considered & Rejected**: Capturing the public site could include real data and custom appearance settings. The previews use an isolated local database with demo rows and no outbound requests.
 - **Verification**: Inspected both Chromium screenshots and confirmed the expected theme, demo counts, mobile compact navbar, and no horizontal page overflow at 1440px and 375px.
+
+## 30. R2 custom domain for downloads (2026-12-11)
+- **Chosen**: Set `KEYBOX_CDN_PUBLIC_URL` to `https://keybox.hzzmo.net` in the server environment. Preserve the R2 bucket, object paths, and S3 upload endpoint.
+- **Considered & Rejected**: Changing the S3 endpoint or hardcoding the domain in application code was unnecessary. The existing public URL setting controls download redirects independently.
+- **Verification**: After restarting `keybox.service`, a HEAD request to `/api/download` returned HTTP 302 to the custom domain, and the target returned HTTP 200 with `Content-Type: application/xml; charset=utf-8`.
+
+## 31. Temporary maintenance during the redesign (2026-12-16)
+- **Chosen**: Use the Keybox site block in Caddy to return non-cacheable HTTP 503 responses for the public site and API. Keep the admin page, its assets, and admin API routes on the existing backend and authentication. The admin download button uses the public API and is paused too. Direct R2 downloads are unchanged.
+- **Considered & Rejected**: Stopping the app would also disable admin access; adding application middleware would require a code change and restart for a temporary operational setting.
+- **Verification**: The public homepage, status, download, and upload returned 503. The admin page and assets returned 200, and unauthenticated admin requests were rejected with 401. A direct R2 HEAD request returned 200 with an XML content type.
+- **Reopen**: Restore only the Keybox block from `/etc/caddy/Caddyfile.keybox-pre-maintenance-2026-12-16`, validate the configuration, and reload Caddy. Keep newer changes for other hosts.
+- **Notice**: The public page and API maintenance messages are in English. The page links to the free direct download at `https://keybox.hzzmo.net/keybox.xml`. Verified that the page and download API still return 503, `/admin` returns 200, and the direct link returns 200 with an XML content type.
+
+## 32. Expiration and origin download handling (2026-12-16)
+- **Chosen**: Rechecks report `banned` only for confirmed revocation, `expired` for expiration alone, and `invalid` for other failures. Failed keys remain unavailable. The log migration preserves existing entries without guessing why a past key was removed. `/api/status` reports an empty pool as `unavailable` and omits `banned_count`.
+- **Considered & Rejected**: Leaving `direct=1` or XML in JSON responses would retain an origin download path. `/api/download` uses existing synced CDN URLs or returns an error with no key contents. No new CDN objects or download filters were introduced.
+- **Verification**: 71 automated tests passed with synthetic certificates and mocked CDN. A separate temporary SQLite test verified migration from the old log schema, preservation of existing entries, and both new statuses after reopening the database. Application changes were not deployed.
+
+## 33. Read-only public reopening (2026-12-17)
+- **Chosen**: Serve a dedicated read-only status page from `/var/www/keybox-readonly` through Caddy. Allow only GET/HEAD for public status and logs. Map `/api/status` to the link-free `/api/update` response. Leave the existing backend and authenticated administration in place.
+- **Considered & Rejected**: Restoring the old application proxy would also restore download and upload endpoints. A narrow proxy policy avoids restarting the backend and leaves the unrelated worktree changes untouched.
+- **Verification**: Public homepage, status, update and logs returned 200; download, upload, repair, source listing and webhook requests returned 403; the admin page returned 200 and unauthenticated admin settings returned 401. The public status response contains no download links.
+- **Rollback**: Restore only the Keybox block from `/etc/caddy/Caddyfile.keybox-pre-readonly-2026-12-17`, validate, then reload Caddy.

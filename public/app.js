@@ -9,392 +9,414 @@ const translations = {
   vi: {
     notificationsNav: "Thông báo",
     notificationsTitle: "Webhook & Telegram",
-    notificationsDesc: "Nhận tin khi có key mới, key bị ban hoặc đổi trạng thái.",
+    notificationsDesc: "Nhận thông báo khi có key mới, key bị ban hoặc đổi trạng thái.",
     notificationsAdmin: "Token truy cập",
-    notificationsUnlock: "Mở cấu hình",
-    notificationsAdminHelp: "Nhập token do admin cấp để lưu webhook hoặc Telegram của riêng bạn.",
+    notificationsUnlock: "Mở cài đặt",
+    notificationsAdminHelp: "Nhập token do admin cấp để tự cấu hình webhook hoặc Telegram riêng.",
     notificationsWebhookEnable: "Bật webhook",
     notificationsTelegramEnable: "Bật Telegram",
     notificationsWebhookToken: "Webhook token (tùy chọn)",
-    notificationsHelp: "Để trống token để giữ token đã lưu. Test connection gửi tin thử theo các giá trị đang nhập, không lưu thay đổi. Tạo bot bằng @BotFather, nhắn /start hoặc thêm bot vào nhóm/kênh và cấp quyền gửi tin.",
-    notificationsSave: "Lưu cấu hình",
-    notificationsTest: "Test connection",
-    notificationsSaved: "Đã lưu cấu hình. Thay đổi có hiệu lực ngay.",
-    notificationsLoaded: "Đã mở cấu hình.",
-    notificationsSecretSaved: "Đã lưu token — để trống để giữ nguyên",
+    notificationsHelp: "Bỏ trống token nếu muốn giữ token cũ. Nút test sẽ gửi tin thử theo dữ liệu đang nhập mà chưa lưu. Tạo bot qua @BotFather, nhắn /start hoặc thêm bot vào nhóm với quyền gửi tin.",
+    notificationsSave: "Lưu cài đặt",
+    notificationsTest: "Gửi thử",
+    notificationsSaved: "Đã lưu cài đặt, áp dụng ngay.",
+    notificationsLoaded: "Đã mở cài đặt.",
+    notificationsSecretSaved: "Đã lưu token — bỏ trống để giữ nguyên",
     notificationsWorking: "Đang xử lý…",
     notificationsUnauthorized: "Token không đúng hoặc đã bị thu hồi.",
-    notificationsNoChannels: "Hãy bật ít nhất một kênh trước khi kiểm tra kết nối.",
-    notificationsTestSuccess: "Kết nối thành công",
+    notificationsNoChannels: "Hãy bật ít nhất một kênh trước khi gửi thử.",
+    notificationsTestSuccess: "Kết nối ổn",
     notificationsTestFailed: "Kết nối thất bại",
-    notificationsAdminTitle: "Quản trị token",
+    notificationsAdminTitle: "Quản lý token",
     notificationsPassword: "Mật khẩu quản trị",
     notificationsLogin: "Đăng nhập",
     notificationsLogout: "Đăng xuất",
     notificationsSubscriberName: "Tên người nhận",
-    notificationsIssue: "Cấp token",
+    notificationsIssue: "Tạo token",
     notificationsRevoke: "Thu hồi",
-    notificationsRevokeConfirm: "Thu hồi token này và ngừng gửi thông báo cho người nhận?",
-    notificationsTokenOnce: "Token chỉ hiển thị một lần. Sao chép và gửi cho người nhận.",
+    notificationsRevokeConfirm: "Thu hồi token này và ngưng gửi thông báo cho người nhận?",
+    notificationsTokenOnce: "Token chỉ hiện một lần duy nhất, hãy sao chép lại ngay.",
     notificationsCopyToken: "Sao chép token",
     notificationsCopied: "Đã sao chép token.",
-    notificationsAdminUnauthorized: "Mật khẩu sai hoặc phiên đăng nhập đã hết hạn.",
-    notificationsNoTokens: "Chưa cấp token nào.",
-    tableScrollHint: "Vuốt ngang bảng để xem trạng thái và thao tác →",
+    notificationsAdminUnauthorized: "Sai mật khẩu hoặc phiên đăng nhập đã hết hạn.",
+    notificationsNoTokens: "Chưa có token nào.",
+    tableScrollHint: "Vuốt ngang bảng để xem trạng thái và nút tải →",
     connectionError: "Mất kết nối",
-    dropHelper: "XML hoặc ZIP · Hỗ trợ nhiều file",
-    priorityNote: "Ưu tiên Strong Integrity, dự phòng Device.",
-    fileDescription: "Android Attestation · Tệp chứng thực",
-    statTotalHint: "Tất cả key trong hệ thống",
-    statBannedHint: "Tự động xóa ngay khi bị thu hồi",
-    statDeviceHint: "Dự phòng khi hết Strong",
-    statStrongHint: "Ưu tiên cấp phát",
+    dropHelper: "XML hoặc ZIP · Chọn nhiều file cùng lúc được",
+    priorityNote: "Ưu tiên Strong Integrity, hết Strong sẽ tự chuyển sang Device.",
+    fileDescription: "Android Attestation · File keybox",
+    statTotalHint: "Tổng key đang có trong kho",
+    statDeviceHint: "Dùng dự phòng khi hết Strong",
+    statStrongHint: "Ưu tiên phát trước",
     scrollTable: "Bảng dữ liệu, cuộn ngang để xem thêm",
     chooseFiles: "Chọn file XML hoặc ZIP",
     skipContent: "Đến nội dung chính",
     viewDocs: "Tài liệu API",
     navSources: "Nguồn",
-    navLogs: "Log",
-    logsTitle: "Log gần đây",
-    logsDesc: "10 sự kiện mới nhất trên toàn hệ thống.",
-    thLogDate: "Ngày",
-    loadingLogs: "Đang tải log...",
-    noLogs: "Chưa có sự kiện nào.",
+    navLogs: "Hoạt động",
+    logsTitle: "Hoạt động gần đây",
+    logsDesc: "10 thay đổi mới nhất trong kho.",
+    thLogDate: "Thời gian",
+    loadingLogs: "Đang tải...",
+    noLogs: "Chưa có hoạt động nào.",
     navRepository: "Kho keybox",
     adminNav: "Quản trị",
     navOverview: "Tổng quan",
     navMenu: "Menu điều hướng",
     navLanguage: "Đổi ngôn ngữ",
-    pageIntro: "Theo dõi trạng thái chứng chỉ, tìm và chia sẻ keybox trong cùng một nơi.",
-    pageTitle: "Trung tâm Keybox",
+    pageIntro: "Kiểm tra chứng chỉ, tải nhanh hoặc chia sẻ keybox ở cùng một chỗ.",
+    pageTitle: "Keybox Hub",
     heroRepository: "Xem kho keybox",
-    docTitle: "Keybox Play Integrity Hub & Attestation Engine",
-    navSubtitle: "Play Integrity & Attestation Engine",
+    docTitle: "Keybox Hub",
+    navSubtitle: "Kho keybox Play Integrity",
     navBtnLoot: "Quét nguồn",
     navBtnRefresh: "Làm mới",
-    heroSubtitleText: "Trạng thái cấp phát hiện tại",
+    heroSubtitleText: "Trạng thái hiện tại",
     statusChecking: "Đang kiểm tra...",
-    heroConnecting: "Đang kết nối tới máy chủ Google Attestation và hệ thống quản lý keybox...",
+    heroConnecting: "Đang kiểm tra trạng thái keybox...",
     metaUpdated: "Cập nhật:",
     metaAutoLoot: "Quét nguồn:",
     metaCycle: "Chu kỳ:",
     metaCycleVal: "Mỗi giờ",
     statStrong: "Strong Integrity",
     statDevice: "Device Integrity",
-    statBanned: "Đã thu hồi",
     statTotal: "Tổng keybox",
     downloadTitle: "Tải keybox",
-    downloadDesc: "Nhận keybox khả dụng từ cộng đồng, sẵn sàng cho thiết bị của bạn.",
+    downloadDesc: "Lấy nhanh keybox đang hoạt động, đã kiểm tra chứng chỉ với Google.",
+    rkpDesc: "Key RKP (Google P-384 root), ưu tiên hàng đầu cho Play Integrity.",
+    btnDownloadRkp: "Tải bản RKP",
+    hwDesc: "Key tách từ máy thật, có đủ cả cặp khóa EC và RSA.",
+    btnDownloadHw: "Tải bản HW",
     downloadBtn: "Tải keybox.xml",
+    downloadingKeybox: "Đang tải keybox...",
+    downloadedKeybox: "Đã tải ",
+    downloadFailed: "Không tải được keybox, thử lại nhé.",
+    noProfileKey: "Hiện tạm hết key loại này.",
     copyXmlBtn: "Sao chép XML",
     apiHintDownload: "API cURL:",
-    uploadTitle: "Đóng góp keybox",
-    uploadDesc: "Chia sẻ keybox của bạn. Tự động kiểm tra chứng chỉ và bỏ qua file trùng lặp.",
+    uploadTitle: "Gửi keybox",
+    uploadDesc: "Chia sẻ keybox của bạn. Web sẽ tự kiểm tra với Google, bỏ qua bản trùng và giữ bản tốt hơn.",
     tabFile: "Tải file",
     tabUrl: "Từ URL",
     tabText: "Dán XML",
     dropText: "Kéo thả file vào đây hoặc",
-    browseText: "chọn từ thiết bị",
-    urlPlaceholder: "https://raw.githubusercontent.com/.../keybox.xml hoặc link Pastebin...",
-    urlHelperText: "Hệ thống sẽ tải file từ link, tự động nhận diện định dạng (XML/Base64/Specter Scrambled) và xác thực với Google.",
-    xmlPlaceholder: "Dán nội dung XML của keybox tại đây (<AndroidAttestation>...)",
-    btnUploadSubmit: "Kiểm tra & tải lên",
-    resultTitle: "Kết Quả Kiểm Tra Chi Tiết",
+    browseText: "chọn từ máy",
+    urlPlaceholder: "https://raw.githubusercontent.com/.../keybox.xml",
+    urlHelperText: "Web sẽ tải file từ link, tự giải mã (XML/Base64/Specter) và kiểm tra với Google.",
+    xmlPlaceholder: "Dán nội dung XML của keybox vào đây (<AndroidAttestation>...)",
+    btnUploadSubmit: "Kiểm tra & gửi lên",
+    btnClose: "Đóng ✕",
+    resultTitle: "Kết quả kiểm tra",
     tableTitle: "Kho keybox",
-    tableSubtitle: "Tìm và tải keybox theo trạng thái. Key bị thu hồi sẽ tự động xóa ngay lập tức.",
+    tableSubtitle: "Tự cập nhật mỗi giờ. Key nào bị Google thu hồi sẽ bị xóa ngay.",
     searchPlaceholder: "Tìm ID, thiết bị, nguồn…",
     filterAll: "Tất cả",
-    btnCheckAll: "Kiểm tra toàn bộ",
+    btnCheckAll: "Kiểm tra lại hết",
     thId: "ID",
     thDevice: "Device ID",
     thSerial: "Số Serial",
     thAlg: "Thuật toán",
     thStatus: "Trạng thái",
-    thSource: "Nguồn gốc",
+    thSource: "Nguồn",
     thReport: "Báo cáo",
-    thUploaded: "Tải lên lúc",
+    thUploaded: "Thêm lúc",
     thPurge: "Thời gian xóa",
     thActions: "Thao tác",
     badgeSoftban: "Device (Softban)",
-    badgeSoftbanTip: "Bị Google Softban theo Specter Catalog (không đạt STRONG)",
+    badgeSoftbanTip: "Bị softban theo Specter Catalog (chỉ đạt Device, không đạt Strong)",
     loadingKeys: "Đang tải danh sách keybox...",
     sourcesTitle: "Nguồn cộng đồng",
-    sourcesDesc: "Tự động quét mỗi giờ. Nhận cả key Strong & Device, tự động bỏ qua key trùng lặp.",
+    sourcesDesc: "Tự quét mỗi giờ, lọc key hợp lệ và bỏ qua key đã có.",
     btnLootNowTable: "Quét nguồn ngay",
     inputSourceUrlPlaceholder: "Nhập link nguồn mới (VD: https://raw.githubusercontent.com/.../keybox.xml)",
     inputSourceNamePlaceholder: "Tên nguồn (tùy chọn)",
+    sourceNamePlaceholder: "Tên nguồn",
+    sourceUrlPlaceholder: "https://… hoặc @kenh_telegram",
+    sourceSubmitBtn: "Thêm nguồn",
     btnAddSource: "Thêm & quét",
-    sourceAdded: "Đã gửi nguồn cộng đồng. Nguồn sẽ được quét theo lịch.",
-    sourceAddFailed: "Không thể thêm nguồn.",
+    sourceAdded: "Đã thêm nguồn. Nguồn mới sẽ được quét ở chu kỳ tiếp theo.",
+    sourceAddFailed: "Không thêm được nguồn này.",
     thSrcName: "Nguồn",
     thSrcType: "Loại",
     thSrcUrl: "Địa chỉ URL",
     thSrcStatus: "Trạng thái quét",
-    thSrcLast: "Lần quét gần nhất",
+    thSrcLast: "Quét gần nhất",
     loadingSources: "Đang tải danh sách nguồn...",
     apiCopy: "Sao chép",
-    apiCopySuccess: "Đã sao chép ví dụ cURL.",
-    apiDocsTitle: "Tích hợp theo cách của bạn",
-    apiDocsDesc: "Kết nối Keybox Hub với script, module Magisk hoặc KernelSU qua REST API.",
-    apiDescDownload: "Tải ngẫu nhiên 1 file keybox.xml khả dụng (Ưu tiên Strong → Device)",
-    apiDescLoot: "Kích hoạt fetch nguồn bên thứ 3 và tự động loot key Strong & Device (bỏ qua trùng)",
-    apiDescUpload: "Upload đơn lẻ, nhiều file, ZIP hoặc qua link URL (Tự bỏ qua trùng lặp)",
-    apiDescStatus: "Kiểm tra trạng thái hệ thống và danh sách metadata keybox khả dụng (tên, link tải, RKP, chứng chỉ)",
-    apiDescReport: "Báo cáo key bị hạ cấp xuống Device (Cần access token, 1 báo cáo chuyển ngay sang device)",
-    footerText: "Powered by KeyBoxChecker · Kiểm tra CRL & quét nguồn mỗi giờ · Tự động xóa ngay khi bị thu hồi",
+    apiCopySuccess: "Đã sao chép lệnh cURL.",
+    apiDocsTitle: "Dùng qua API",
+    apiDocsDesc: "Gắn thẳng Keybox Hub vào script hoặc module Magisk, KernelSU, TrickyStore của bạn.",
+    apiDescDownload: "Tải ngẫu nhiên 1 keybox đang hoạt động (ưu tiên Strong → Device)",
+    apiDescLoot: "Quét lại các nguồn bên thứ 3 và lấy key mới (bỏ qua key trùng)",
+    apiDescUpload: "Gửi 1 file, nhiều file, file ZIP hoặc link URL (tự bỏ qua bản trùng)",
+    apiDescStatus: "Xem trạng thái kho và danh sách metadata keybox (tên, link tải, RKP, chứng chỉ)",
+    apiDescReport: "Báo key bị hạ xuống Device (cần access token, chuyển trạng thái ngay)",
+    footerText: "Keybox Hub · Kiểm tra CRL & quét nguồn mỗi giờ · Tự xóa key bị thu hồi",
     btnCopy: "Copy",
     btnDownloadRow: "Tải",
     btnReportDevice: "Báo Device",
     normalStatus: "Bình thường",
     purgeIn: "Xóa sau ~",
-    pendingPurge: "Đang chờ xóa",
-    aboutToPurge: "Sắp bị xóa",
-    noValidKey: "Không Có Key Khả Dụng",
-    noKeysFound: "Không tìm thấy keybox nào phù hợp với bộ lọc hiện tại.",
-    noKeysInDb: "Kho keybox đang trống. Hãy đóng góp file hoặc quét nguồn cộng đồng.",
-    copiedXmlToast: "Đã sao chép XML của keybox vào clipboard",
+    pendingPurge: "Chờ xóa",
+    aboutToPurge: "Sắp xóa",
+    noValidKey: "Hiện chưa có key nào",
+    noKeysFound: "Không có keybox nào khớp với tìm kiếm hiện tại.",
+    noKeysInDb: "Kho hiện đang trống. Bạn có thể gửi key lên hoặc đợi đợt quét nguồn kế tiếp.",
+    copiedXmlToast: "Đã sao chép XML vào clipboard",
     copiedIdToast: "Đã sao chép: ",
-    connError: "Lỗi kết nối tới máy chủ",
-    reportConfirm: "Bạn có chắc chắn muốn báo cáo Keybox #",
-    reportConfirmSuffix: " đã bị hạ cấp xuống Device Integrity? (Khi đủ trên 5 báo cáo, keybox sẽ tự động chuyển trạng thái)",
-    reportSuccess: "Báo cáo thành công",
-    lootFinishedToast: "Hoàn tất quét nguồn bên thứ ba",
+    connError: "Không kết nối được với máy chủ",
+    reportConfirm: "Xác nhận báo keybox #",
+    reportConfirmSuffix: " chỉ còn đạt Device Integrity? Key sẽ chuyển sang trạng thái Device ngay.",
+    reportSuccess: "Đã ghi nhận báo cáo",
+    lootFinishedToast: "Đã quét xong các nguồn",
     lootAddedText: "Thêm mới:",
-    lootSkippedText: "Bỏ qua:",
+    lootSkippedText: "Trùng:",
     recheckedGoogleToast: "Đã kiểm tra lại toàn bộ với Google",
-    statusStrongDesc: "Keybox Strong Integrity đang sẵn sàng. Yêu cầu tải xuống sẽ được ưu tiên cấp key Strong.",
-    statusDeviceDesc: "Hiện không có key Strong. Bạn vẫn có thể tải keybox Device Integrity.",
-    statusBannedDesc: "Chưa có keybox khả dụng. Đóng góp keybox hoặc quét nguồn cộng đồng để cập nhật.",
-    selectFilePrompt: "Vui lòng chọn file XML hoặc ZIP trước",
-    enterXmlPrompt: "Vui lòng nhập nội dung XML",
-    enterUrlPrompt: "Vui lòng nhập URL của keybox",
+    statusStrongDesc: "Kho đang có key Strong Integrity. Tải xuống sẽ ưu tiên phát các key này trước.",
+    statusDeviceDesc: "Hiện tạm hết key Strong. Bạn vẫn có thể tải key Device Integrity dùng tạm.",
+    statusBannedDesc: "Hiện chưa có key nào dùng được. Hãy gửi thêm key hoặc đợi quét nguồn mới.",
+    selectFilePrompt: "Hãy chọn file XML hoặc ZIP trước",
+    enterXmlPrompt: "Hãy dán nội dung XML vào trước",
+    enterUrlPrompt: "Hãy nhập link URL của keybox",
     checkingGoogle: "Đang kiểm tra với Google...",
-    uploadSuccess: "Tải lên thành công",
-    uploadFailed: "Xác thực không thành công",
-    addingSource: "Đang Thêm & Quét...",
-    navRepair: "Sửa lỗi keybox",
-    repairTitle: "Sửa Lỗi & Chuẩn Hóa Keybox",
-    repairDesc: "Tự động sửa lỗi cấu trúc, sắp xếp chuỗi Leaf → Intermediate → Root, bổ sung Google Root CA còn thiếu, chuyển đổi SEC1/PKCS#1, ngắt dòng 64 ký tự chuẩn RFC để tương thích 100% với TrickyStore, APatch, KernelSU, Chiteroman PIF.",
-    repairTabUpload: "Tải File (XML / TXT)",
-    repairTabPaste: "Dán Mã XML / PEM",
+    uploadSuccess: "Đã thêm keybox vào kho",
+    uploadFailed: "Keybox không hợp lệ",
+    addingSource: "Đang thêm...",
+    navRepair: "Sửa file keybox",
+    repairTitle: "Sửa file keybox",
+    repairDesc: "Sắp lại thứ tự chuỗi chứng chỉ, thêm Google Root nếu thiếu và chuẩn hóa PEM để chạy ổn trên TrickyStore, KernelSU, APatch.",
+    repairTabUpload: "Chọn file (XML / TXT)",
+    repairTabPaste: "Dán XML / PEM",
     repairDropText: "Kéo thả file keybox bị lỗi vào đây",
-    btnRepairSubmit: "Sửa Lỗi & Chuẩn Hóa Ngay",
-    repairSuccessBadge: "Đã Chuẩn Hóa Thành Công",
-    repairAppliedTitle: "Các lỗi đã được tự động xử lý:",
-    repairPreviewTitle: "Keybox Đã Chuẩn Hóa (keybox.xml)",
-    downloadRepairedBtn: "Tải keybox.xml Đã Sửa",
-    apiDescRepair: "Sửa lỗi & chuẩn hóa keybox (sắp xếp chuỗi cert, bổ sung Google Root, ngắt dòng 64 ký tự PEM)",
-    repairingStatus: "Đang sửa lỗi & chuẩn hóa...",
-    repairSuccessToast: "Keybox đã được sửa lỗi & chuẩn hóa thành công",
-    repairNoContentPrompt: "Vui lòng chọn file hoặc dán nội dung keybox cần sửa lỗi",
+    repairXmlPlaceholder: "Dán nội dung XML/PEM cần sửa tại đây...",
+    btnRepairSubmit: "Sửa & chuẩn hóa",
+    repairSuccessBadge: "Đã sửa xong",
+    repairAppliedTitle: "Đã tự động sửa:",
+    repairPreviewTitle: "File sau khi sửa (keybox.xml)",
+    downloadRepairedBtn: "Tải keybox.xml đã sửa",
+    apiDescRepair: "Sửa & chuẩn hóa keybox (sắp chuỗi chứng chỉ, bù Google Root, chuẩn PEM 64 ký tự)",
+    repairingStatus: "Đang xử lý...",
+    repairSuccessToast: "Đã sửa và chuẩn hóa xong",
+    repairNoContentPrompt: "Hãy chọn file hoặc dán nội dung keybox cần sửa",
     themeAuto: "Tự động",
     themeLight: "Sáng",
     themeDark: "Tối",
-    themeAutoToast: "Chế độ giao diện: Tự động (theo hệ thống)",
-    themeLightToast: "Chế độ giao diện: Sáng",
-    themeDarkToast: "Chế độ giao diện: Tối",
-    themeToggleTitleAuto: "Chế độ: Tự động (nhấn để đổi)",
-    themeToggleTitleLight: "Chế độ: Sáng (nhấn để đổi)",
-    themeToggleTitleDark: "Chế độ: Tối (nhấn để đổi)",
-    adblockTitle: "Hỗ trợ duy trì máy chủ",
-    adblockDesc: "Trang web duy trì máy chủ và kiểm tra chứng chỉ hoàn toàn miễn phí nhờ quảng cáo. Vui lòng tắt trình chặn quảng cáo để ủng hộ dự án.",
-    adblockTurnedOff: "Đã tắt trình chặn",
-    adblockSkip: "Bỏ qua lần này"
+    themeAutoToast: "Giao diện: Tự động theo máy",
+    themeLightToast: "Giao diện: Sáng",
+    themeDarkToast: "Giao diện: Tối",
+    themeToggleTitleAuto: "Giao diện: Tự động (bấm để đổi)",
+    themeToggleTitleLight: "Giao diện: Sáng (bấm để đổi)",
+    themeToggleTitleDark: "Giao diện: Tối (bấm để đổi)",
+    adblockTitle: "Ủng hộ duy trì server",
+    adblockDesc: "Web chạy miễn phí và duy trì server nhờ quảng cáo. Nếu tiện, bạn tắt chặn quảng cáo để ủng hộ nhé.",
+    adblockTurnedOff: "Đã tắt chặn quảng cáo",
+    adblockSkip: "Để sau"
   },
   en: {
     notificationsNav: "Notifications",
     notificationsTitle: "Webhook & Telegram",
-    notificationsDesc: "Get notified about new keys, banned keys and status changes.",
+    notificationsDesc: "Get a ping when keys are added, revoked, or change status.",
     notificationsAdmin: "Access token",
-    notificationsUnlock: "Open settings",
-    notificationsAdminHelp: "Enter an admin-issued token to save your own webhook or Telegram settings.",
+    notificationsUnlock: "Unlock",
+    notificationsAdminHelp: "Enter an admin-issued token to save your own webhook or Telegram target.",
     notificationsWebhookEnable: "Enable webhook",
     notificationsTelegramEnable: "Enable Telegram",
     notificationsWebhookToken: "Webhook token (optional)",
-    notificationsHelp: "Leave tokens blank to keep saved tokens. Test connection sends a test message using the current inputs without saving changes. Create a bot with @BotFather, send /start or add it to your group/channel and allow it to send messages.",
+    notificationsHelp: "Leave token fields blank to keep what's already saved. Test sends a sample alert using your current inputs without saving. Create a bot via @BotFather, send /start or add it to your group with message permissions.",
     notificationsSave: "Save settings",
-    notificationsTest: "Test connection",
-    notificationsSaved: "Settings saved. Changes take effect immediately.",
+    notificationsTest: "Send test",
+    notificationsSaved: "Settings saved and active right away.",
     notificationsLoaded: "Settings unlocked.",
     notificationsSecretSaved: "Token saved — leave blank to keep it",
     notificationsWorking: "Working…",
     notificationsUnauthorized: "Invalid or revoked access token.",
-    notificationsNoChannels: "Enable at least one channel before testing the connection.",
-    notificationsTestSuccess: "Connection successful",
-    notificationsTestFailed: "Connection failed",
+    notificationsNoChannels: "Turn on at least one channel before testing.",
+    notificationsTestSuccess: "Looks good — test delivered",
+    notificationsTestFailed: "Test delivery failed",
     notificationsAdminTitle: "Manage access tokens",
     notificationsPassword: "Admin password",
-    notificationsLogin: "Log in",
-    notificationsLogout: "Log out",
+    notificationsLogin: "Sign in",
+    notificationsLogout: "Sign out",
     notificationsSubscriberName: "Recipient name",
-    notificationsIssue: "Issue token",
+    notificationsIssue: "Create token",
     notificationsRevoke: "Revoke",
-    notificationsRevokeConfirm: "Revoke this token and stop notifications for this recipient?",
-    notificationsTokenOnce: "This token is shown only once. Copy it and share it with the recipient.",
+    notificationsRevokeConfirm: "Revoke this token and stop alerts for this recipient?",
+    notificationsTokenOnce: "This token is only shown once — copy it now.",
     notificationsCopyToken: "Copy token",
     notificationsCopied: "Token copied.",
-    notificationsAdminUnauthorized: "Invalid password or expired admin session.",
-    notificationsNoTokens: "No tokens issued yet.",
-    tableScrollHint: "Swipe across the table for status and actions →",
+    notificationsAdminUnauthorized: "Wrong password or session expired.",
+    notificationsNoTokens: "No tokens created yet.",
+    tableScrollHint: "Scroll sideways to see status and actions →",
     connectionError: "Connection lost",
     dropHelper: "XML or ZIP · Multiple files supported",
-    priorityNote: "Strong Integrity first, Device as a fallback.",
-    fileDescription: "Android Attestation · Certificate file",
-    statTotalHint: "All keys in the repository",
-    statBannedHint: "Automatically purged immediately",
+    priorityNote: "Strong Integrity first, Device as fallback.",
+    fileDescription: "Android Attestation · Keybox file",
+    statTotalHint: "All keys currently stored",
     statDeviceHint: "Fallback when Strong runs out",
-    statStrongHint: "First in download priority",
+    statStrongHint: "Served first",
     scrollTable: "Data table, scroll horizontally for more",
     chooseFiles: "Choose XML or ZIP files",
     skipContent: "Skip to main content",
-    viewDocs: "API documentation",
+    viewDocs: "API docs",
     navSources: "Sources",
-    navLogs: "Logs",
-    logsTitle: "Recent logs",
-    logsDesc: "The 10 most recent events across the system.",
-    thLogDate: "Date",
-    loadingLogs: "Loading logs...",
-    noLogs: "No events yet.",
-    navRepository: "Repository",
+    navLogs: "Activity",
+    logsTitle: "Recent activity",
+    logsDesc: "Latest 10 events across the pool.",
+    thLogDate: "Time",
+    loadingLogs: "Loading...",
+    noLogs: "No activity yet.",
+    navRepository: "Keyboxes",
     adminNav: "Admin",
     navOverview: "Overview",
     navMenu: "Navigation menu",
     navLanguage: "Switch language",
-    pageIntro: "Track certificate status, find keyboxes, and share them in one place.",
-    pageTitle: "Your keybox workspace",
+    pageIntro: "Check certificates, grab a working keybox, or share yours in one place.",
+    pageTitle: "Keybox Hub",
     heroRepository: "Browse keyboxes",
-    docTitle: "Keybox Play Integrity Hub & Attestation Engine",
-    navSubtitle: "Play Integrity & Attestation Engine",
+    docTitle: "Keybox Hub",
+    navSubtitle: "Play Integrity Keybox Pool",
     navBtnLoot: "Scan sources",
     navBtnRefresh: "Refresh",
-    heroSubtitleText: "Current Allocation Status",
+    heroSubtitleText: "Current status",
     statusChecking: "Checking...",
-    heroConnecting: "Connecting to Google Attestation server and keybox repository...",
+    heroConnecting: "Checking keybox pool status...",
     metaUpdated: "Updated:",
-    metaAutoLoot: "Sources:",
-    metaCycle: "Cycle:",
-    metaCycleVal: "Every hour",
+    metaAutoLoot: "Last scan:",
+    metaCycle: "Schedule:",
+    metaCycleVal: "Hourly",
     statStrong: "Strong Integrity",
     statDevice: "Device Integrity",
-    statBanned: "Revoked",
     statTotal: "Total keyboxes",
-    downloadTitle: "Download a keybox",
-    downloadDesc: "Get an available keybox from the community, ready for your device.",
+    downloadTitle: "Download keybox",
+    downloadDesc: "Grab a verified keybox that's currently passing Google checks.",
+    rkpDesc: "Remote Provisioned Key (Google P-384 root), best pick for Play Integrity.",
+    btnDownloadRkp: "Get RKP",
+    hwDesc: "OEM hardware keybox with both EC and RSA keypairs.",
+    btnDownloadHw: "Get HW",
     downloadBtn: "Download keybox.xml",
+    downloadingKeybox: "Downloading keybox...",
+    downloadedKeybox: "Downloaded ",
+    downloadFailed: "Couldn't download keybox. Please try again.",
+    noProfileKey: "No keys available for this profile right now.",
     copyXmlBtn: "Copy XML",
     apiHintDownload: "API cURL:",
-    uploadTitle: "Contribute a keybox",
-    uploadDesc: "Share your keybox. Certificates are checked and duplicates are skipped automatically.",
+    uploadTitle: "Share a keybox",
+    uploadDesc: "Contribute your keybox. Verified against Google, duplicates skipped, better chains kept.",
     tabFile: "Upload file",
     tabUrl: "From URL",
     tabText: "Paste XML",
-    dropText: "Drag and drop your files here or",
+    dropText: "Drop XML or ZIP files here or",
     browseText: "browse your device",
-    urlPlaceholder: "https://raw.githubusercontent.com/.../keybox.xml or Pastebin raw URL...",
-    urlHelperText: "System will fetch the file from link, auto-detect encoding (XML/Base64/Specter Scrambled) and verify with Google.",
-    xmlPlaceholder: "Paste keybox XML content here (<AndroidAttestation>...)",
+    urlPlaceholder: "https://raw.githubusercontent.com/.../keybox.xml",
+    urlHelperText: "Fetches from the URL, decodes XML/Base64/Specter formats, and checks against Google.",
+    xmlPlaceholder: "Paste keybox XML here (<AndroidAttestation>...)",
     btnUploadSubmit: "Verify & upload",
-    resultTitle: "Detailed Verification Result",
-    tableTitle: "Keybox repository",
-    tableSubtitle: "Find and download keys by status. Revoked keys are purged immediately.",
+    btnClose: "Close ✕",
+    resultTitle: "Check result",
+    tableTitle: "Keybox pool",
+    tableSubtitle: "Checked every hour. Any key revoked by Google is removed right away.",
     searchPlaceholder: "Search ID, device, source…",
     filterAll: "All",
-    btnCheckAll: "Recheck all keys",
+    btnCheckAll: "Recheck all",
     thId: "ID",
     thDevice: "Device ID",
-    thSerial: "Serial Number",
+    thSerial: "Serial",
     thAlg: "Algorithm",
     thStatus: "Status",
     thSource: "Source",
     thReport: "Reports",
-    thUploaded: "Uploaded At",
+    thUploaded: "Added",
     thPurge: "Purge time",
     thActions: "Actions",
     badgeSoftban: "Device (Softban)",
-    badgeSoftbanTip: "Softbanned by Google according to Specter Catalog (cannot pass STRONG)",
-    loadingKeys: "Loading keybox database...",
+    badgeSoftbanTip: "Softbanned per Specter Catalog (Device only, won't pass Strong)",
+    loadingKeys: "Loading keyboxes...",
     sourcesTitle: "Community sources",
-    sourcesDesc: "Scanned every hour. Imports both Strong & Device keys, skips duplicates automatically.",
-    btnLootNowTable: "Scan sources now",
-    inputSourceUrlPlaceholder: "Enter new source link (e.g. https://raw.githubusercontent.com/.../keybox.xml)",
+    sourcesDesc: "Polled hourly for valid keys, skipping duplicates automatically.",
+    btnLootNowTable: "Scan now",
+    inputSourceUrlPlaceholder: "Source URL (e.g. https://raw.githubusercontent.com/.../keybox.xml)",
     inputSourceNamePlaceholder: "Source name (optional)",
+    sourceNamePlaceholder: "Source name",
+    sourceUrlPlaceholder: "https://… or @channel",
+    sourceSubmitBtn: "Add source",
     btnAddSource: "Add & scan",
-    sourceAdded: "Community source submitted. It will be scanned on schedule.",
-    sourceAddFailed: "Could not add source.",
+    sourceAdded: "Source added. It'll be picked up on the next scan.",
+    sourceAddFailed: "Couldn't add that source.",
     thSrcName: "Source",
     thSrcType: "Type",
-    thSrcUrl: "URL Address",
-    thSrcStatus: "Scan Status",
-    thSrcLast: "Last Scanned",
-    loadingSources: "Loading sources list...",
+    thSrcUrl: "URL",
+    thSrcStatus: "Last result",
+    thSrcLast: "Last checked",
+    loadingSources: "Loading sources...",
     apiCopy: "Copy",
-    apiCopySuccess: "cURL example copied.",
-    apiDocsTitle: "Build it into your workflow",
-    apiDocsDesc: "Connect Keybox Hub to your scripts, Magisk or KernelSU modules with the REST API.",
-    apiDescDownload: "Download a random valid keybox.xml (Strong → Device priority)",
-    apiDescLoot: "Trigger 3rd-party source fetch and auto-loot Strong & Device keys (skip duplicates)",
-    apiDescUpload: "Upload single, multiple files, ZIP or via direct URL link (skips duplicates)",
-    apiDescStatus: "Check system status and available keyboxes metadata (name, download URL, RKP, certs)",
-    apiDescReport: "Report key downgraded to Device (Requires access token, 1 report transitions immediately)",
-    footerText: "Powered by KeyBoxChecker · Hourly CRL checks & source scans · Revoked keys purged immediately",
+    apiCopySuccess: "Copied cURL command.",
+    apiDocsTitle: "Use via API",
+    apiDocsDesc: "Hook Keybox Hub straight into your scripts or Magisk, KernelSU, and TrickyStore modules.",
+    apiDescDownload: "Grab a random working keybox.xml (Strong first, then Device)",
+    apiDescLoot: "Scan 3rd-party sources and import valid keys (skips duplicates)",
+    apiDescUpload: "Upload XML, ZIP, or a URL (checks with Google and skips duplicates)",
+    apiDescStatus: "Get pool counts and metadata for available keyboxes",
+    apiDescReport: "Flag a key as Device-only (requires access token)",
+    footerText: "Keybox Hub · Hourly CRL checks & source scans · Revoked keys removed right away",
     btnCopy: "Copy",
     btnDownloadRow: "Download",
     btnReportDevice: "Report Device",
-    normalStatus: "Normal",
+    normalStatus: "Healthy",
     purgeIn: "Purge in ~",
     pendingPurge: "Pending purge",
     aboutToPurge: "Purging soon",
-    noValidKey: "No Keys Available",
-    noKeysFound: "No keyboxes match the current filter.",
-    noKeysInDb: "Your repository is empty. Contribute a file or scan community sources to get started.",
-    copiedXmlToast: "Keybox XML copied to clipboard",
+    noValidKey: "No working keys right now",
+    noKeysFound: "No keyboxes match your search.",
+    noKeysInDb: "No keyboxes in the pool yet. Upload one or wait for the next source scan.",
+    copiedXmlToast: "Copied XML to clipboard",
     copiedIdToast: "Copied: ",
-    connError: "Server connection error",
-    reportConfirm: "Are you sure you want to report Keybox #",
-    reportConfirmSuffix: " as degraded to Device Integrity? (Promotes to Device upon >5 reports)",
-    reportSuccess: "Report submitted successfully",
-    lootFinishedToast: "Community source scan completed",
-    lootAddedText: "Looted:",
-    lootSkippedText: "Duplicates Skipped:",
-    recheckedGoogleToast: "Full database rechecked with Google",
-    statusStrongDesc: "Strong Integrity keyboxes are ready. Downloads will prioritize available Strong keys.",
-    statusDeviceDesc: "No Strong keys are available right now. You can still download a Device Integrity keybox.",
-    statusBannedDesc: "No keyboxes are available. Contribute a keybox or scan community sources to get started.",
-    selectFilePrompt: "Please select an XML or ZIP file first",
-    enterXmlPrompt: "Please enter XML content",
-    enterUrlPrompt: "Please enter keybox URL",
-    checkingGoogle: "Verifying with Google...",
-    uploadSuccess: "Uploaded successfully",
+    connError: "Couldn't reach the server",
+    reportConfirm: "Mark keybox #",
+    reportConfirmSuffix: " as Device Integrity only? It will switch to Device status right away.",
+    reportSuccess: "Report saved",
+    lootFinishedToast: "Source scan finished",
+    lootAddedText: "Added:",
+    lootSkippedText: "Skipped:",
+    recheckedGoogleToast: "Rechecked everything against Google",
+    statusStrongDesc: "Strong Integrity keyboxes are ready. Downloads will serve Strong keys first.",
+    statusDeviceDesc: "Out of Strong keys right now — Device Integrity keyboxes are still available.",
+    statusBannedDesc: "No working keyboxes at the moment. Upload one or wait for the next source scan.",
+    selectFilePrompt: "Pick an XML or ZIP file first",
+    enterXmlPrompt: "Paste some XML content first",
+    enterUrlPrompt: "Enter a keybox URL first",
+    checkingGoogle: "Checking with Google...",
+    uploadSuccess: "Added to the pool",
     uploadFailed: "Verification failed",
-    addingSource: "Adding & Scanning...",
-    navRepair: "Repair Keybox",
-    repairTitle: "Keybox Repair & Standardization Engine",
-    repairDesc: "Automatically fixes XML syntax, reorders certificate chains (Leaf → Intermediate → Root), appends missing Google Attestation Root CA, converts to SEC1/PKCS#1, and wraps PEM lines to standard 64 characters for 100% compatibility with TrickyStore, APatch, KernelSU, and Chiteroman PIF.",
-    repairTabUpload: "Upload File (XML / TXT)",
+    addingSource: "Adding...",
+    navRepair: "Fix keybox",
+    repairTitle: "Fix a broken keybox",
+    repairDesc: "Reorders certificate chains, adds missing Google Root CAs, and normalizes PEM formatting for TrickyStore, KernelSU, and APatch.",
+    repairTabUpload: "Upload file (XML / TXT)",
     repairTabPaste: "Paste XML / PEM",
-    repairDropText: "Drag and drop corrupted keybox file here",
-    btnRepairSubmit: "Repair & Standardize Now",
-    repairSuccessBadge: "Standardized & Repaired",
-    repairAppliedTitle: "Automated Fixes Applied:",
-    repairPreviewTitle: "Canonical Keybox Output (keybox.xml)",
-    downloadRepairedBtn: "Download Repaired keybox.xml",
-    apiDescRepair: "Repair & standardize keybox (reorder chain, append Google Root, wrap 64-char PEM lines)",
-    repairingStatus: "Repairing & standardizing...",
-    repairSuccessToast: "Keybox repaired and standardized successfully",
-    repairNoContentPrompt: "Please choose a file or paste keybox content to repair",
+    repairDropText: "Drop your broken keybox file here",
+    repairXmlPlaceholder: "Paste XML or PEM content to fix here...",
+    btnRepairSubmit: "Fix & normalize",
+    repairSuccessBadge: "Fixed",
+    repairAppliedTitle: "What got fixed:",
+    repairPreviewTitle: "Fixed output (keybox.xml)",
+    downloadRepairedBtn: "Download fixed keybox.xml",
+    apiDescRepair: "Fix & normalize a keybox (chain order, Google Root CA, 64-char PEM)",
+    repairingStatus: "Fixing...",
+    repairSuccessToast: "Keybox fixed and normalized",
+    repairNoContentPrompt: "Choose a file or paste keybox content first",
     themeAuto: "Auto",
     themeLight: "Light",
     themeDark: "Dark",
     themeAutoToast: "Theme: Auto (system)",
     themeLightToast: "Theme: Light",
     themeDarkToast: "Theme: Dark",
-    themeToggleTitleAuto: "Theme: Auto (click to toggle)",
-    themeToggleTitleLight: "Theme: Light (click to toggle)",
-    themeToggleTitleDark: "Theme: Dark (click to toggle)",
-    adblockTitle: "Support server hosting",
-    adblockDesc: "Keybox Hub provides free certificate verification and distribution. Please consider disabling your ad blocker to help cover server expenses.",
-    adblockTurnedOff: "AdBlock disabled",
-    adblockSkip: "Skip for now"
+    themeToggleTitleAuto: "Theme: Auto (click to switch)",
+    themeToggleTitleLight: "Theme: Light (click to switch)",
+    themeToggleTitleDark: "Theme: Dark (click to switch)",
+    adblockTitle: "Help keep the server running",
+    adblockDesc: "This site is free and kept running by ads. If it helps you out, consider pausing your ad blocker.",
+    adblockTurnedOff: "Ad blocker paused",
+    adblockSkip: "Maybe later"
   }
 };
 
@@ -505,7 +527,6 @@ const lastLootedTime = document.getElementById("last-looted-time");
 
 const statStrong = document.getElementById("stat-strong");
 const statDevice = document.getElementById("stat-device");
-const statBanned = document.getElementById("stat-banned");
 const statTotal = document.getElementById("stat-total");
 
 const keysTableBody = document.getElementById("keys-table-body");
@@ -578,7 +599,7 @@ if (btnLangToggle) {
   btnLangToggle.addEventListener("click", () => {
     const nextLang = currentLang === "vi" ? "en" : "vi";
     applyLanguage(nextLang);
-    showToast(nextLang === "en" ? "Switched to English" : "Đã chuyển sang Tiếng Việt", "info", 2000);
+    showToast(nextLang === "en" ? "Switched to English" : "Đã đổi sang tiếng Việt", "info", 2000);
   });
 }
 
@@ -647,6 +668,69 @@ function formatTime(isoString) {
   }
 }
 
+function triggerBlobDownload(xmlText, filename = "keybox.xml") {
+  const blob = new Blob([xmlText], { type: "application/xml;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = filename;
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+}
+
+async function downloadKeyboxFromLink(linkEl) {
+  if (!linkEl || linkEl.dataset.busy === "1") return;
+  if (linkEl.classList.contains("disabled") || !linkEl.getAttribute("href")) {
+    showToast(t("noProfileKey"), "info", 3000);
+    return;
+  }
+  const primaryUrl = linkEl.href;
+  const fallbackUrl = linkEl.dataset.fallbackUrl || "";
+  const filename = linkEl.dataset.filename || linkEl.getAttribute("download") || "keybox.xml";
+  linkEl.dataset.busy = "1";
+  linkEl.setAttribute("aria-busy", "true");
+  try {
+    let res = null;
+    try {
+      const candidate = await fetch(primaryUrl, { mode: "cors" });
+      if (candidate.ok) res = candidate;
+    } catch {}
+
+    if (!res && fallbackUrl && fallbackUrl !== primaryUrl) {
+      const fallback = await fetch(fallbackUrl, { cache: "no-store" });
+      if (fallback.ok) res = fallback;
+    }
+
+    if (!res) {
+      throw new Error("Download unavailable");
+    }
+    const xmlText = await res.text();
+    if (!xmlText.includes("<AndroidAttestation")) {
+      throw new Error("Invalid keybox response");
+    }
+    triggerBlobDownload(xmlText, filename);
+    showToast(`${t("downloadedKeybox")}${filename}`, "success", 2600);
+  } catch (err) {
+    console.error("Download failed:", err);
+    showToast(t("downloadFailed"), "error");
+    if (fallbackUrl) window.location.assign(fallbackUrl);
+  } finally {
+    delete linkEl.dataset.busy;
+    linkEl.removeAttribute("aria-busy");
+  }
+}
+
+document.addEventListener("click", (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest("#btn-download-main, #btn-download-rkp, #btn-download-hw, .js-key-download");
+  if (!link) return;
+  e.preventDefault();
+  void downloadKeyboxFromLink(link);
+});
+
 // Fetch and render System Status
 async function loadStatus() {
   try {
@@ -674,7 +758,6 @@ async function loadStatus() {
 
     statStrong.textContent = data.strong_count || 0;
     statDevice.textContent = data.device_count || 0;
-    statBanned.textContent = data.banned_count || 0;
     statTotal.textContent = data.total_keys || 0;
 
     const btnDownloadMain = document.getElementById("btn-download-main");
@@ -684,15 +767,19 @@ async function loadStatus() {
       btnDownloadMain.removeAttribute('href');
       btnCopyXml.disabled = true;
       btnDownloadMain.style.opacity = "0.5";
-      btnDownloadMain.style.pointerEvents = "none";
+      btnDownloadMain.style.pointerEvents = "auto";
+      btnDownloadMain.style.cursor = "not-allowed";
       btnDownloadMain.textContent = t("noValidKey");
     } else {
       btnDownloadMain.classList.remove("disabled");
       btnDownloadMain.setAttribute('aria-disabled', 'false');
       btnDownloadMain.href = '/api/download';
+      btnDownloadMain.dataset.fallbackUrl = '/api/download?direct=1';
+      btnDownloadMain.dataset.filename = 'keybox.xml';
       btnCopyXml.disabled = false;
       btnDownloadMain.style.opacity = "1";
       btnDownloadMain.style.pointerEvents = "auto";
+      btnDownloadMain.style.cursor = "";
       const countLabel = data.strong_count > 0 
         ? ` (${data.strong_count} Strong)` 
         : ` (${data.device_count} Device)`;
@@ -710,12 +797,18 @@ async function loadStatus() {
     if (btnRkp) {
       if ((data.total_rkp_valid || 0) > 0) {
         btnRkp.classList.remove("disabled");
+        btnRkp.setAttribute("aria-disabled", "false");
         btnRkp.style.pointerEvents = "auto";
+        btnRkp.style.cursor = "";
         btnRkp.style.opacity = "1";
         btnRkp.href = "/api/download?profile=rkp";
+        btnRkp.dataset.fallbackUrl = "/api/download?profile=rkp&direct=1";
+        btnRkp.dataset.filename = "keybox_rkp.xml";
       } else {
         btnRkp.classList.add("disabled");
-        btnRkp.style.pointerEvents = "none";
+        btnRkp.setAttribute("aria-disabled", "true");
+        btnRkp.style.pointerEvents = "auto";
+        btnRkp.style.cursor = "not-allowed";
         btnRkp.style.opacity = "0.5";
         btnRkp.removeAttribute("href");
       }
@@ -725,12 +818,18 @@ async function loadStatus() {
     if (btnHw) {
       if ((data.total_hw_valid || 0) > 0) {
         btnHw.classList.remove("disabled");
+        btnHw.setAttribute("aria-disabled", "false");
         btnHw.style.pointerEvents = "auto";
+        btnHw.style.cursor = "";
         btnHw.style.opacity = "1";
         btnHw.href = "/api/download?profile=hw";
+        btnHw.dataset.fallbackUrl = "/api/download?profile=hw&direct=1";
+        btnHw.dataset.filename = "keybox_hw.xml";
       } else {
         btnHw.classList.add("disabled");
-        btnHw.style.pointerEvents = "none";
+        btnHw.setAttribute("aria-disabled", "true");
+        btnHw.style.pointerEvents = "auto";
+        btnHw.style.cursor = "not-allowed";
         btnHw.style.opacity = "0.5";
         btnHw.removeAttribute("href");
       }
@@ -841,7 +940,7 @@ function renderKeysTable() {
         <td><small>${formatTime(k.uploaded_at)}</small></td>
         <td>
           <div class="table-actions">
-            <a href="/api/download?id=${Number(k.id)}" class="btn btn-secondary btn-sm" download="keybox_${Number(k.id)}.xml" title="Download XML">
+            <a href="/api/download?id=${Number(k.id)}" data-fallback-url="/api/download?id=${Number(k.id)}&direct=1" data-filename="keybox_${Number(k.id)}.xml" class="btn btn-secondary btn-sm js-key-download" download="keybox_${Number(k.id)}.xml" title="Download XML">
               ${t("btnDownloadRow")}
             </a>
             <button class="btn btn-secondary btn-sm" data-copy-xml="${Number(k.id)}" title="Copy XML to Clipboard">
@@ -945,7 +1044,7 @@ async function loadLogs() {
       <tr>
         <td><code>${escapeHTML(log.device_id)}</code></td>
         <td><code>${escapeHTML(log.serial || "—")}</code></td>
-        <td><span class="badge-tag badge-${log.status === "banned" ? "banned" : log.status === "device" ? "device" : "strong"}">${escapeHTML(log.status)}</span></td>
+        <td><span class="badge-tag badge-${log.status === "added" ? "strong" : log.status === "device" || log.status === "expired" ? "device" : "banned"}">${escapeHTML(log.status)}</span></td>
         <td><small>${formatTime(log.created_at)}</small></td>
       </tr>
     `).join("") : `<tr><td colspan="4" class="text-center py-3" style="color:var(--text-dim);">${t("noLogs")}</td></tr>`;
@@ -968,7 +1067,7 @@ async function loadSources() {
     const sources = data.sources || [];
 
     if (sources.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3" style="color:var(--text-dim);">${currentLang === "vi" ? "Chưa cấu hình nguồn nào." : "No sources configured."}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3" style="color:var(--text-dim);">${currentLang === "vi" ? "Chưa có nguồn nào." : "No sources yet."}</td></tr>`;
       return;
     }
 
@@ -1006,7 +1105,7 @@ window.copyText = async function(text, successMessage) {
     const displayTxt = text.length > 45 ? text.substring(0, 42) + "..." : text;
     showToast(successMessage ?? `${t("copiedIdToast")}"${displayTxt}"`, "success");
   } catch {
-    showToast(currentLang === "vi" ? "Không thể sao chép văn bản" : "Failed to copy text", "error");
+    showToast(currentLang === "vi" ? "Không sao chép được" : "Couldn't copy text", "error");
   }
 };
 
@@ -1031,7 +1130,7 @@ window.copyKeyXml = async function(id) {
     const data = await res.json();
     if (!data.xml) throw new Error("XML content empty");
     await navigator.clipboard.writeText(data.xml);
-    showToast(currentLang === "vi" ? `Đã sao chép XML của keybox #${id}` : `Copied XML for keybox #${id}`, "success");
+    showToast(currentLang === "vi" ? `Đã sao chép XML keybox #${id}` : `Copied XML for keybox #${id}`, "success");
   } catch (err) {
     showToast(`Error: ${err.message}`, "error");
   }
@@ -1184,8 +1283,8 @@ btnSubmitUpload.addEventListener("click", async () => {
     const skipped = result.skipped_count || 0;
     const rejected = result.rejected_count ?? result.banned_count ?? 0;
     const counts = currentLang === "vi"
-      ? `Thêm mới: ${added}, trùng: ${skipped}, bị từ chối: ${rejected}`
-      : `Added: ${added}, duplicate: ${skipped}, rejected: ${rejected}`;
+      ? `Mới: ${added}, trùng: ${skipped}, loại: ${rejected}`
+      : `Added: ${added}, skipped: ${skipped}, rejected: ${rejected}`;
     const reasons = [...(result.analysis?.errors || []), ...(result.results || []).map(r => r.error).filter(Boolean)];
     const reasonText = reasons.length ? ` ${[...new Set(reasons)].slice(0, 3).join("; ")}` : "";
 
@@ -1234,7 +1333,7 @@ function displayAnalysisResult(data) {
     let html = `
       <div style="margin-bottom:16px;">
         <h4 style="font-size:1.05rem; font-weight:700;">
-          ${currentLang === "vi" ? `Kết quả xử lý hàng loạt (thêm mới ${data.newly_added || 0}, trùng ${data.skipped_count || 0}, từ chối ${data.rejected_count ?? data.banned_count ?? 0} / ${data.total_processed})` : `Batch Processing Results (added ${data.newly_added || 0}, duplicate ${data.skipped_count || 0}, rejected ${data.rejected_count ?? data.banned_count ?? 0} of ${data.total_processed})`}
+          ${currentLang === "vi" ? `Kết quả xử lý (${data.newly_added || 0} mới, ${data.skipped_count || 0} trùng, ${data.rejected_count ?? data.banned_count ?? 0} loại / ${data.total_processed} file)` : `Batch results (${data.newly_added || 0} added, ${data.skipped_count || 0} skipped, ${data.rejected_count ?? data.banned_count ?? 0} rejected of ${data.total_processed})`}
         </h4>
         <p class="text-muted" style="font-size:0.88rem; margin-top:4px;">${escapeHTML(data.message)}</p>
       </div>
@@ -1246,7 +1345,7 @@ function displayAnalysisResult(data) {
               <th>${t("thDevice")}</th>
               <th>${t("thAlg")}</th>
               <th>${t("thStatus")}</th>
-              <th>${currentLang === "vi" ? "Chi tiết" : "Details"}</th>
+              <th>${currentLang === "vi" ? "Ghi chú" : "Details"}</th>
             </tr>
           </thead>
           <tbody>
@@ -1258,7 +1357,7 @@ function displayAnalysisResult(data) {
       const isSkipped = item.skipped;
       const isRejected = !isSkipped && (item.success === false || item.status === "invalid" || item.status === "banned" || !!item.error);
       const badgeClass = isRejected ? "badge-banned" : (isSkipped ? "badge-device" : (isStrong ? "badge-strong" : (isDevice ? "badge-device" : "badge-banned")));
-      const statusText = isSkipped ? (currentLang === "vi" ? "BỎ QUA (TRÙNG)" : "SKIPPED (DUP)") : (isRejected ? (currentLang === "vi" ? "TỪ CHỐI" : "REJECTED") : (item.status || "ERROR"));
+      const statusText = isSkipped ? (currentLang === "vi" ? "TRÙNG (BỎ QUA)" : "DUPLICATE") : (isRejected ? (currentLang === "vi" ? "LOẠI" : "REJECTED") : (item.status || "ERROR"));
       const reasons = [item.error, ...(item.analysis?.errors || [])].filter(Boolean);
       const detail = reasons.length ? [...new Set(reasons)].join("; ") : (item.message || "OK");
 
@@ -1294,15 +1393,15 @@ function displayAnalysisResult(data) {
   const isSkipped = item.skipped;
   const isRejected = !isSkipped && (item.success === false || item.status === "invalid" || item.status === "banned" || !!item.error);
   const overall = isRejected ? "fail" : (item.analysis?.overall || (item.success ? "pass" : "fail"));
-  const overallBadge = isSkipped ? `<span class="badge-tag badge-device">${currentLang === "vi" ? "BỎ QUA (TRÙNG LẶP)" : "SKIPPED (DUPLICATE)"}</span>`
-                     : (overall === "pass" ? `<span class="badge-tag badge-strong">${currentLang === "vi" ? "HỢP LỆ (PASS)" : "VALID (PASS)"}</span>` 
-                     : (overall === "warn" ? `<span class="badge-tag badge-device">${currentLang === "vi" ? "CẢNH BÁO (WARN)" : "WARNING (WARN)"}</span>` 
-                     : `<span class="badge-tag badge-banned">${currentLang === "vi" ? "THU HỒI / LỖI (FAIL)" : "REVOKED / ERROR (FAIL)"}</span>`));
+  const overallBadge = isSkipped ? `<span class="badge-tag badge-device">${currentLang === "vi" ? "TRÙNG (BỎ QUA)" : "DUPLICATE (SKIPPED)"}</span>`
+                     : (overall === "pass" ? `<span class="badge-tag badge-strong">${currentLang === "vi" ? "HỢP LỆ" : "PASS"}</span>` 
+                     : (overall === "warn" ? `<span class="badge-tag badge-device">${currentLang === "vi" ? "CẢNH BÁO" : "WARN"}</span>` 
+                     : `<span class="badge-tag badge-banned">${currentLang === "vi" ? "LỖI / THU HỒI" : "FAIL / REVOKED"}</span>`));
 
   let html = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
       <div>
-        <strong>${currentLang === "vi" ? "Đánh giá tổng quan:" : "Overall Evaluation:"}</strong> ${overallBadge}
+        <strong>${currentLang === "vi" ? "Kết quả:" : "Result:"}</strong> ${overallBadge}
         <span style="margin-left: 14px;"><strong>${currentLang === "vi" ? "Trạng thái:" : "Status:"}</strong> <span class="badge-tag badge-${item.status === "strong" || item.status === "device" ? item.status : "banned"}">${escapeHTML(item.status || "invalid")}</span></span>
       </div>
       <div><strong>Device ID:</strong> <code>${escapeHTML(item.deviceId || "N/A")}</code></div>
@@ -1310,7 +1409,7 @@ function displayAnalysisResult(data) {
   `;
 
   if (item.message) {
-    html += `<div class="result-item text-primary"><strong>${currentLang === "vi" ? "Thông báo:" : "Message:"}</strong> ${escapeHTML(item.message)}</div>`;
+    html += `<div class="result-item text-primary"><strong>${currentLang === "vi" ? "Ghi chú:" : "Message:"}</strong> ${escapeHTML(item.message)}</div>`;
   }
 
   if (item.error) {
@@ -1320,7 +1419,7 @@ function displayAnalysisResult(data) {
   if (item.analysis?.errors?.length) {
     html += `
       <div class="result-item text-danger">
-        <strong>${currentLang === "vi" ? "Lỗi kiểm tra:" : "Verification Errors:"}</strong>
+        <strong>${currentLang === "vi" ? "Lỗi chứng chỉ:" : "Errors:"}</strong>
         <ul>${item.analysis.errors.map(e => `<li>${escapeHTML(e)}</li>`).join("")}</ul>
       </div>
     `;
@@ -1349,7 +1448,7 @@ btnRefresh.addEventListener("click", async () => {
   if (icon) icon.classList.add("spin-icon");
   try {
     await Promise.all([loadStatus(), loadKeys(), loadSources()]);
-    showToast(currentLang === "vi" ? "Đã làm mới dữ liệu thời gian thực!" : "Realtime data refreshed!", "info", 2000);
+    showToast(currentLang === "vi" ? "Đã cập nhật lại dữ liệu." : "Refreshed.", "info", 2000);
   } finally {
     setTimeout(() => {
       if (icon) icon.classList.remove("spin-icon");
@@ -1485,7 +1584,7 @@ if (btnSubmitRepair) {
       lastRepairedXml = data.repairedXml;
       const an = data.analysis;
       const anBad = an && (an.overall === "fail" || data.status === "invalid" || data.status === "banned");
-      const anText = an ? (currentLang === "vi" ? ` Kiểm tra chứng chỉ: ${an.overall || data.status || "?"}.` : ` Certificate check: ${an.overall || data.status || "?"}.`) : "";
+      const anText = an ? (currentLang === "vi" ? ` Chứng chỉ: ${an.overall || data.status || "?"}.` : ` Certificate check: ${an.overall || data.status || "?"}.`) : "";
       const anErr = (an?.errors || []).slice(0, 3).join("; ");
       repairStatus.innerHTML = `<span class="${anBad ? "text-warning" : "text-success"}">${escapeHTML(t("repairSuccessToast") + anText + (anErr ? " " + anErr : ""))}</span>`;
       showToast(t("repairSuccessToast") + anText, anBad ? "info" : "success", anBad ? 6000 : undefined);
@@ -1493,8 +1592,8 @@ if (btnSubmitRepair) {
       // Update fixes list
       if (repairFixesCount) {
         repairFixesCount.textContent = currentLang === "vi" 
-          ? `${data.fixesApplied?.length || 0} mục đã xử lý`
-          : `${data.fixesApplied?.length || 0} issues resolved`;
+          ? `Đã sửa ${data.fixesApplied?.length || 0} mục`
+          : `Fixed ${data.fixesApplied?.length || 0} item(s)`;
       }
       if (repairDeviceId) {
         repairDeviceId.textContent = `Device: ${data.deviceId || 'N/A'}`;
@@ -1544,16 +1643,8 @@ if (btnCopyRepairedXml) {
 if (btnDownloadRepairedXml) {
   btnDownloadRepairedXml.addEventListener("click", () => {
     if (!lastRepairedXml) return;
-    const blob = new Blob([lastRepairedXml], { type: "application/xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "keybox.xml";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(currentLang === "vi" ? "Đã tải xuống keybox.xml chuẩn hóa!" : "Downloaded standardized keybox.xml!", "success");
+    triggerBlobDownload(lastRepairedXml, "keybox.xml");
+    showToast(currentLang === "vi" ? "Đã tải file keybox.xml sau khi sửa." : "Downloaded fixed keybox.xml.", "success");
   });
 }
 
@@ -1565,6 +1656,7 @@ const navMenu = navbar.querySelector('.nav-menu-toggle');
 const navPanel = navbar.querySelector('.nav-panel');
 const navLinks = navPanel.querySelectorAll('.nav-links a[href^="#"]');
 const narrowNav = matchMedia('(max-width: 1200px)');
+const mobileNav = matchMedia('(max-width: 767px)');
 
 function closeNavMenu(returnFocus = false) {
   if (navMenu.getAttribute('aria-expanded') !== 'true') return;
@@ -1586,6 +1678,7 @@ navbar.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeNavMenu(true);
 });
 narrowNav.addEventListener('change', () => closeNavMenu());
+mobileNav.addEventListener('change', () => closeNavMenu());
 
 function updateNavigation() {
   const compact = window.scrollY > 96;
@@ -1594,7 +1687,7 @@ function updateNavigation() {
     navbar.classList.toggle('is-compact', compact);
     closeNavMenu();
     if (compact && narrowNav.matches && navPanel.contains(focused)) navMenu.focus({ preventScroll: true });
-    if (!compact && focused === navMenu) navLinks[0].focus({ preventScroll: true });
+    if (!compact && !mobileNav.matches && focused === navMenu) navLinks[0].focus({ preventScroll: true });
   }
   let active = '#overview';
   navLinks.forEach(link => {
@@ -1626,7 +1719,7 @@ window.addEventListener('keybox-settings', event => {
   const cycle = document.querySelector('[data-i18n="metaCycleVal"]');
   if (cycle) {
     delete cycle.dataset.i18n;
-    cycle.textContent = currentLang === 'vi' ? 'Theo cấu hình quản trị' : 'Managed schedule';
+    cycle.textContent = currentLang === 'vi' ? 'Theo lịch quản trị' : 'Admin schedule';
   }
 });
 

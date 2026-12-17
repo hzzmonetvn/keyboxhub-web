@@ -132,9 +132,11 @@ test("status, download, update, report threshold with auth token", async () => {
   assert.ok(Array.isArray(kbItem.algorithms));
   assert.ok(Array.isArray(kbItem.certificate_details));
 
-  const dl = await fetch(s.base + "/api/download");
-  assert.equal(dl.status, 200);
-  assert.ok((await dl.text()).includes("api-rsa"));
+  for (const query of ["", "?direct=1", "?format=json", `?id=${id}`]) {
+    const dl = await fetch(s.base + "/api/download" + query, { redirect: "manual" });
+    assert.equal(dl.status, 503);
+    assert.deepEqual(await dl.json(), { error: "CDN download unavailable", status: "unavailable" });
+  }
 
   const upd = await (await fetch(s.base + "/api/update")).json();
   assert.equal(upd.status, "strong");
@@ -170,13 +172,12 @@ test("status, download, update, report threshold with auth token", async () => {
   assert.equal(after.keyboxes[0].status, "device");
 });
 
-test("download prioritises strong over device", async () => {
+test("CDN selection prioritises strong over device", async () => {
   const a = await (await postJson(s.base, "/api/upload", { xml: rsa.xml })).json();
   await postJson(s.base, "/api/upload", { xml: ec.xml });
   s.db.prepare("UPDATE keyboxes SET status='device' WHERE id=?").run(a.id);
   for (let i = 0; i < 10; i++) {
-    const dl = await (await fetch(s.base + "/api/download?format=json")).json();
-    assert.equal(dl.status, "strong");
+    assert.equal(s.database.getRandomValidKeybox().status, "strong");
   }
 });
 
@@ -209,6 +210,34 @@ test("revoked key is rejected with 422 and logged as banned", async () => {
   assert.equal(log.serial, "0fa1");
   assert.equal(log.status, "banned");
   assert.ok(log.created_at);
+});
+
+test("recheck logs expired keys separately and reports an empty pool as unavailable", async () => {
+  await postJson(s.base, "/api/upload", { xml: rsa.xml });
+  const future = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+  const result = await s.database.recheckAllKeysInDb(trust, future);
+  assert.equal(result.expiredCount, 1);
+  assert.equal(result.bannedCount, 0);
+  assert.equal(result.invalidCount, 0);
+  assert.equal(count(), 0);
+  const { logs } = await (await fetch(s.base + "/api/logs")).json();
+  assert.equal(logs[0].status, "expired");
+  assert.equal(logs[0].serial, "0fa1");
+  const status = await (await fetch(s.base + "/api/status")).json();
+  assert.equal(status.status, "unavailable");
+  assert.equal(Object.hasOwn(status, "banned_count"), false);
+  assert.deepEqual(status.keyboxes, []);
+});
+
+test("explicit revocation takes precedence over expiration, and invalid is not banned", async () => {
+  await postJson(s.base, "/api/upload", { xml: rsa.xml });
+  await postJson(s.base, "/api/upload", { xml: ec.xml });
+  const future = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+  const result = await s.database.recheckAllKeysInDb(revoke(trustFor(rsa.certPem), 4001), future);
+  assert.equal(result.bannedCount, 1);
+  assert.equal(result.invalidCount, 1);
+  assert.equal(result.expiredCount, 0);
+  assert.deepEqual(s.database.getRecentKeyboxLogs().slice(0, 2).map(log => log.status).sort(), ["banned", "invalid"]);
 });
 
 test("invalid duplicate of a stored key is validated first and rejected", async () => {
@@ -259,7 +288,7 @@ test("duplicate with superior quality upgrades keybox in place", async () => {
   assert.ok(row.xml_content.includes("api-rsa-upgraded"));
 });
 
-test("download strictly prioritises RKP keys over standard keys", async () => {
+test("CDN selection strictly prioritises RKP keys over standard keys", async () => {
   // Set up an RKP key: algorithm ec and root is google_p384_2026
   const rkpTrust = {
     roots: [
@@ -275,20 +304,13 @@ test("download strictly prioritises RKP keys over standard keys", async () => {
   await postJson(s.base, "/api/upload", { xml: ec.xml });
   assert.equal(count(), 2);
 
-  // Repeated downloads should consistently pick the RKP key
   for (let i = 0; i < 10; i++) {
-    const dl = await (await fetch(s.base + "/api/download?format=json")).json();
-    assert.equal(dl.status, "strong");
-    assert.equal(dl.deviceId, "api-ec");
-    assert.ok(dl.algorithm.includes("ec"));
+    const key = s.database.getRandomValidKeybox();
+    assert.equal(key.status, "strong");
+    assert.equal(key.device_id, "api-ec");
   }
-
-  // Profile-specific downloads
-  const dlHw = await (await fetch(s.base + "/api/download?profile=hw&format=json")).json();
-  assert.equal(dlHw.deviceId, "api-rsa");
-
-  const dlRkp = await (await fetch(s.base + "/api/download?profile=rkp&format=json")).json();
-  assert.equal(dlRkp.deviceId, "api-ec");
+  assert.equal(s.database.getKeyboxByFilter("hw").device_id, "api-rsa");
+  assert.equal(s.database.getKeyboxByFilter("rkp").device_id, "api-ec");
 
   // Status checks for total_hw_valid and total_rkp_valid
   const statusRes = await (await fetch(s.base + "/api/status")).json();
@@ -338,6 +360,17 @@ test("admin routes enforce auth and manage settings, notifications, sources and 
   assert.ok(source);
   assert.equal((await adminRequest("PUT", `/api/admin/sources/${source.id}`, token, { name: "Edited", url: source.url, type: source.type, enabled: false })).status, 200);
   assert.equal((await adminRequest("DELETE", `/api/admin/sources/${source.id}`, token)).status, 200);
+
+  const tgHandleRes = await postJson(s.base, "/api/sources", { name: "TG Public", type: "telegram_channel", url: "@keybox_public_test" });
+  assert.equal(tgHandleRes.status, 201);
+  assert.equal((await tgHandleRes.json()).url, "https://t.me/s/keybox_public_test");
+  assert.equal((await postJson(s.base, "/api/sources", { name: "TG Private", type: "telegram_channel", url: "https://t.me/+privateInvite" })).status, 400);
+  assert.equal((await postJson(s.base, "/api/sources", { name: "TG NonTg", type: "telegram_channel", url: "https://example.test/not-tg" })).status, 400);
+  const adminTgUrl = `https://t.me/admin_tg_${Date.now()}`.slice(0, 32);
+  const adminTgRes = await adminRequest("POST", "/api/admin/sources", token, { name: "Admin TG", url: adminTgUrl, type: "telegram_channel" });
+  assert.equal(adminTgRes.status, 201);
+  const adminTgBody = await adminTgRes.json();
+  assert.equal((await adminRequest("DELETE", `/api/admin/sources/${adminTgBody.id}`, token)).status, 200);
 
   await adminRequest("PUT", "/api/admin/notifications", token, { ...notificationPayload, webhook_enabled: false, webhook_url: "" });
   const uploaded = await (await postJson(s.base, "/api/upload", { xml: rsa.xml })).json();
