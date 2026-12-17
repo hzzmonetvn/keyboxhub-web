@@ -81,6 +81,8 @@ Thông báo chung được cấu hình trong `/admin`; không tự lấy đích 
 
 Bot Telegram tải keybox là module riêng: ưu tiên `TELEGRAM_BOT_TOKEN` trong môi trường, sau đó token bot của subscriber cũ nếu có. Bot hỗ trợ `/status`, `/list`, `/keybox`, `/help`. Long polling có thể khởi động cùng dịch vụ nếu đã cấu hình token; không bật trên môi trường kiểm thử với thông tin thật.
 
+Tin nhắn dùng HTML của Telegram: `/status` tóm tắt pool kèm thanh tỉ lệ theo hãng, `/list` ghi hãng trên từng keybox, caption của file gửi kèm ghi hãng của đúng key đó. `/status` và `/list` có nút inline chuyển qua lại; nút được xử lý qua `callback_query` trong cùng long-polling loop.
+
 ## Kiểm thử
 
 ```bash

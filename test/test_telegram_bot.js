@@ -8,6 +8,7 @@ import {
   buildStatusText,
   buildListText,
   buildCaption,
+  sendMessage,
   handleTelegramUpdate
 } from "../src/telegram-bot.js";
 import { makeKeybox, trustFor } from "../test-support/fixtures.js";
@@ -62,9 +63,9 @@ test("buildStatusText formats system counts accurately", () => {
   });
 
   assert.ok(text.includes("STRONG"));
-  assert.ok(text.includes("3</b> / 5"));
-  assert.ok(text.includes("Strong: <b>2</b>"));
-  assert.ok(text.includes("Device: <b>1</b>"));
+  assert.ok(text.includes("<b>3</b> of 5 available"));
+  assert.ok(text.includes("Strong      <b>2</b>"));
+  assert.ok(text.includes("Device      <b>1</b>"));
   assert.ok(!text.includes("Revoked:"));
 });
 
@@ -77,10 +78,10 @@ test("buildListText handles empty and populated keybox lists", () => {
     { id: 11, status: "device", is_rkp: false, device_id: "dev-11" }
   ]);
 
-  assert.ok(list.includes("#10</b> | <b>STRONG</b> [RKP]"));
+  assert.ok(list.includes("#10</b> · <b>STRONG</b> [RKP]"));
   assert.ok(list.includes("dev-10"));
   assert.ok(list.includes("/keybox 10"));
-  assert.ok(list.includes("#11</b> | <b>DEVICE</b> [HW]"));
+  assert.ok(list.includes("#11</b> · <b>DEVICE</b> [HW]"));
   assert.ok(list.includes("/keybox 11"));
 });
 
@@ -96,9 +97,35 @@ test("buildCaption formats keybox attributes cleanly", () => {
 
   assert.ok(caption.includes("Keybox #99"));
   assert.ok(caption.includes("STRONG</b> [RKP]"));
+  assert.ok(caption.includes("Manufacturer: <b>Unknown</b>"));
   assert.ok(caption.includes("google_pixel"));
   assert.ok(caption.includes("ecdsa"));
   assert.ok(caption.includes("community_vault"));
+});
+
+test("buildStatusText lists the manufacturers", () => {
+  const text = buildStatusText({
+    status: "strong",
+    total_valid: 7,
+    total_keys: 7,
+    strong_count: 7,
+    device_count: 0,
+    softbanned_count: 0,
+    last_updated: "2026-12-17T00:00:00.000Z",
+    manufacturers: { Xiaomi: 4, OnePlus: 2, realme: 1 }
+  });
+  assert.ok(text.includes("Manufacturers"));
+  assert.ok(text.includes("<b>4</b> · Xiaomi"));
+  assert.ok(text.indexOf("Xiaomi") < text.indexOf("OnePlus"));
+});
+
+test("buildListText shows the manufacturer for each keybox", () => {
+  const text = buildListText([
+    { id: 1, status: "strong", is_rkp: true, device_id: "dev-a", manufacturer: "realme" },
+    { id: 2, status: "strong", is_rkp: true, device_id: "dev-b", manufacturer: null }
+  ]);
+  assert.ok(text.includes("#1</b> · <b>STRONG</b> [RKP] · realme"));
+  assert.ok(!text.includes("#2</b> · <b>STRONG</b> [RKP] ·"));
 });
 
 test("getKeyboxByFilter retrieves expected keyboxes by criteria", async () => {
@@ -186,6 +213,24 @@ test("handleTelegramUpdate processes commands and sends responses", async () => 
     });
     assert.equal(sentMessages.length, 4);
     assert.ok(sentMessages[3].body.text.includes("Unknown command"));
+
+    // 6. Inline button for /status carries a keyboard
+    await handleTelegramUpdate(fakeToken, {
+      message: { text: "/status", chat: { id: 100, type: "private" } }
+    });
+    assert.equal(sentMessages.length, 5);
+    assert.ok(sentMessages[4].body.reply_markup.inline_keyboard[0].length === 2);
+
+    // 7. Callback query answers and renders the list
+    sentMessages.length = 0;
+    await handleTelegramUpdate(fakeToken, {
+      callback_query: {
+        id: "cb-1",
+        data: "list",
+        message: { chat: { id: 100, type: "private" } }
+      }
+    });
+    assert.ok(sentMessages.some(m => m.type === "message" && m.body.text.includes("Available Keyboxes")));
   } finally {
     globalThis.fetch = originalFetch;
   }

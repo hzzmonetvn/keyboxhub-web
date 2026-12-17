@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getSystemStatus, getKeyboxByFilter, applyKeyboxWatermark } from "./db.js";
+import { getSystemStatus, getKeyboxWithManufacturer, applyKeyboxWatermark } from "./db.js";
 
 let pollingAbortController = null;
 let isPollingRunning = false;
@@ -37,41 +37,60 @@ export function htmlEscape(str) {
     .replace(/>/g, "&gt;");
 }
 
+const DIVIDER = "━━━━━━━━━━━━━━━━━━";
+
+function bar(count, max, width = 8) {
+  if (!count || !max) return "";
+  const filled = Math.max(1, Math.round((count / max) * width));
+  return `${"▰".repeat(filled)}${"▱".repeat(Math.max(0, width - filled))}`;
+}
+
+const STATUS_DOT = { strong: "🟢", device: "🟡", unavailable: "🔴" };
+
 export function buildHelpText() {
   return [
     `🤖 <b>Keybox Hub Bot</b>`,
-    ``,
-    `Grab a working keybox straight from Telegram whenever you need one:`,
-    ``,
-    `• <code>/status</code> — Check current pool status &amp; counts`,
-    `• <code>/list</code> — See all available keyboxes`,
-    `• <code>/keybox</code> (or <code>/keybox none</code>) — Download the best available keybox`,
-    `• <code>/keybox rkp</code> — Download an RKP keybox (Google ECDSA root)`,
-    `• <code>/keybox hw</code> — Download a hardware OEM keybox`,
-    `• <code>/keybox device</code> — Download a Device Integrity keybox`,
-    `• <code>/keybox &lt;id&gt;</code> — Download a specific keybox by ID (e.g. <code>/keybox 80</code>)`,
-    `• <code>/help</code> — Show this message`
+    `<i>Working keyboxes straight from Telegram</i>`,
+    DIVIDER,
+    `▸ <code>/status</code> — Pool overview &amp; manufacturer mix`,
+    `▸ <code>/list</code> — Browse every available keybox`,
+    `▸ <code>/keybox</code> — Get the best available keybox`,
+    `▸ <code>/keybox rkp</code> — RKP keybox (Google ECDSA root)`,
+    `▸ <code>/keybox hw</code> — Hardware OEM keybox`,
+    `▸ <code>/keybox device</code> — Device Integrity keybox`,
+    `▸ <code>/keybox &lt;id&gt;</code> — Specific keybox (e.g. <code>/keybox 80</code>)`,
+    `▸ <code>/help</code> — This message`
   ].join("\n");
 }
 
 export function buildStatusText(status) {
   const statusBadge = (status.status || "UNKNOWN").toUpperCase();
+  const dot = STATUS_DOT[String(status.status || "").toLowerCase()] || "⚪";
   const lastUpdated = status.last_updated
     ? `${new Date(status.last_updated).toISOString().replace("T", " ").slice(0, 19)} UTC`
     : "N/A";
+  const entries = Object.entries(status.manufacturers || {}).sort(([, a], [, b]) => b - a);
+  const max = entries.reduce((top, [, count]) => Math.max(top, count), 0);
 
-  return [
-    `📊 <b>Keybox Hub — Pool Status</b>`,
-    ``,
-    `• Overall: <b>${statusBadge}</b>`,
-    `• Available: <b>${status.total_valid || 0}</b> / ${status.total_keys || 0}`,
-    `  ├─ Strong: <b>${status.strong_count || 0}</b>`,
-    `  ├─ Device: <b>${status.device_count || 0}</b>`,
-    `  └─ Softbanned: <b>${status.softbanned_count || 0}</b>`,
-    `• Updated: <code>${htmlEscape(lastUpdated)}</code>`,
-    ``,
-    `Use /list to browse keys or /keybox to grab one.`
-  ].join("\n");
+  const lines = [
+    `📊 <b>Keybox Hub</b> · Pool Status`,
+    `${dot} <b>${statusBadge}</b> · <b>${status.total_valid || 0}</b> of ${status.total_keys || 0} available`,
+    DIVIDER,
+    `<blockquote>├ Strong      <b>${status.strong_count || 0}</b>`,
+    `├ Device      <b>${status.device_count || 0}</b>`,
+    `└ Softbanned  <b>${status.softbanned_count || 0}</b></blockquote>`
+  ];
+  if (entries.length) {
+    lines.push(``);
+    lines.push(`🏷 <b>Manufacturers</b>`);
+    for (const [name, count] of entries) {
+      lines.push(`${bar(count, max)} <b>${count}</b> · ${htmlEscape(name)}`);
+    }
+  }
+  lines.push(``);
+  lines.push(`<i>Updated ${htmlEscape(lastUpdated)}</i>`);
+  lines.push(`/list to browse · /keybox to grab one`);
+  return lines.join("\n");
 }
 
 export function buildListText(keyboxes) {
@@ -80,21 +99,21 @@ export function buildListText(keyboxes) {
   }
 
   const lines = [
-    `📋 <b>Available Keyboxes (${keyboxes.length})</b>`,
-    ``
+    `📋 <b>Available Keyboxes</b> · ${keyboxes.length}`,
+    DIVIDER
   ];
 
   for (const kb of keyboxes) {
     const typeTag = kb.is_rkp ? "RKP" : "HW";
     const statusTag = (kb.status || "UNKNOWN").toUpperCase();
     const deviceName = kb.device_id || kb.name || "Unknown device";
-    lines.push(`• <b>#${kb.id}</b> | <b>${statusTag}</b> [${typeTag}]`);
-    lines.push(`  ├ Device: <code>${htmlEscape(deviceName)}</code>`);
-    lines.push(`  └ Download: <code>/keybox ${kb.id}</code>`);
+    lines.push(`▸ <b>#${kb.id}</b> · <b>${statusTag}</b> [${typeTag}]${kb.manufacturer ? ` · ${htmlEscape(kb.manufacturer)}` : ""}`);
+    lines.push(`   <code>${htmlEscape(deviceName)}</code>`);
+    lines.push(`   ⤷ <code>/keybox ${kb.id}</code>`);
   }
 
   lines.push(``);
-  lines.push(`Shortcuts: <code>/keybox rkp</code>, <code>/keybox hw</code>, <code>/keybox device</code>, <code>/keybox none</code>`);
+  lines.push(`<i>Shortcuts:</i> <code>rkp</code> · <code>hw</code> · <code>device</code> · <code>none</code>`);
   return lines.join("\n");
 }
 
@@ -107,12 +126,14 @@ export function buildCaption(keybox) {
 
   return [
     `🔑 <b>Keybox #${keybox.id}</b>`,
-    `• Status: <b>${statusUpper}</b> [${typeTag}]`,
-    `• Device: <code>${htmlEscape(device)}</code>`,
-    `• Algorithm: <code>${htmlEscape(alg)}</code>`,
-    `• Source: <i>${htmlEscape(source)}</i>`,
+    DIVIDER,
+    `<blockquote>🏷 Manufacturer: <b>${htmlEscape(keybox.manufacturer || "Unknown")}</b>`,
+    `📶 Status: <b>${statusUpper}</b> [${typeTag}]`,
+    `⚙️ Algorithm: <code>${htmlEscape(alg)}</code></blockquote>`,
+    `📱 Device: <code>${htmlEscape(device)}</code>`,
+    `📦 Source: <i>${htmlEscape(source)}</i>`,
     ``,
-    `Verified by Keybox Hub`
+    `<i>Verified by Keybox Hub</i>`
   ].join("\n");
 }
 
@@ -124,6 +145,7 @@ export async function sendMessage(token, chatId, text, options = {}) {
     parse_mode: options.parse_mode || "HTML",
     disable_web_page_preview: true
   };
+  if (options.reply_markup) body.reply_markup = options.reply_markup;
 
   try {
     const res = await fetch(url, {
@@ -140,7 +162,7 @@ export async function sendMessage(token, chatId, text, options = {}) {
   }
 }
 
-export async function sendDocument(token, chatId, filename, content, caption = "") {
+export async function sendDocument(token, chatId, filename, content, caption = "", options = {}) {
   const url = `https://api.telegram.org/bot${token}/sendDocument`;
   const form = new FormData();
   form.append("chat_id", String(chatId));
@@ -152,6 +174,7 @@ export async function sendDocument(token, chatId, filename, content, caption = "
     form.append("caption", caption);
     form.append("parse_mode", "HTML");
   }
+  if (options.reply_markup) form.append("reply_markup", JSON.stringify(options.reply_markup));
 
   try {
     const res = await fetch(url, {
@@ -186,6 +209,12 @@ export async function deleteWebhook(token, dropPendingUpdates = true) {
 
 export async function handleTelegramUpdate(token, update) {
   if (!update || typeof update !== "object") return;
+
+  if (update.callback_query) {
+    await handleCallbackQuery(token, update.callback_query);
+    return;
+  }
+
   const msg = update.message;
   if (!msg || !msg.text || !msg.chat?.id) return;
 
@@ -208,17 +237,28 @@ export async function handleTelegramUpdate(token, update) {
       }
       case "status": {
         const status = getSystemStatus();
-        await sendMessage(token, chatId, buildStatusText(status));
+        await sendMessage(token, chatId, buildStatusText(status), {
+          reply_markup: {
+            inline_keyboard: [[
+              { text: "📋 Browse keyboxes", callback_data: "list" },
+              { text: "🔑 Grab a keybox", callback_data: "keybox" }
+            ]]
+          }
+        });
         break;
       }
       case "list": {
         const status = getSystemStatus();
-        await sendMessage(token, chatId, buildListText(status.keyboxes || []));
+        await sendMessage(token, chatId, buildListText(status.keyboxes || []), {
+          reply_markup: {
+            inline_keyboard: [[{ text: "📊 Pool status", callback_data: "status" }]]
+          }
+        });
         break;
       }
       case "keybox": {
         const criteria = rawArg || "none";
-        const keybox = getKeyboxByFilter(criteria);
+        const keybox = getKeyboxWithManufacturer(criteria);
 
         if (!keybox) {
           const notFoundText = [
@@ -246,6 +286,63 @@ export async function handleTelegramUpdate(token, update) {
     }
   } catch (err) {
     console.error(`[TelegramBot] Error handling command /${command}:`, err);
+  }
+}
+
+async function answerCallbackQuery(token, callbackQueryId, text = "") {
+  const url = `https://api.telegram.org/bot${token}/answerCallbackQuery`;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ callback_query_id: callbackQueryId, text }),
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch (err) {
+    console.warn(`[TelegramBot] answerCallbackQuery failed: ${err.message}`);
+  }
+}
+
+async function handleCallbackQuery(token, callbackQuery) {
+  const chatId = callbackQuery.message?.chat?.id;
+  const data = String(callbackQuery.data || "").toLowerCase();
+  const id = callbackQuery.id;
+  if (!chatId) return;
+
+  try {
+    if (data === "status") {
+      await answerCallbackQuery(token, id);
+      await sendMessage(token, chatId, buildStatusText(getSystemStatus()), {
+        reply_markup: {
+          inline_keyboard: [[
+            { text: "📋 Browse keyboxes", callback_data: "list" },
+            { text: "🔑 Grab a keybox", callback_data: "keybox" }
+          ]]
+        }
+      });
+      return;
+    }
+    if (data === "list") {
+      await answerCallbackQuery(token, id);
+      await sendMessage(token, chatId, buildListText(getSystemStatus().keyboxes || []), {
+        reply_markup: { inline_keyboard: [[{ text: "📊 Pool status", callback_data: "status" }]] }
+      });
+      return;
+    }
+    if (data === "keybox") {
+      const keybox = getKeyboxWithManufacturer("none");
+      if (!keybox) {
+        await answerCallbackQuery(token, id, "No keybox available");
+        return;
+      }
+      await answerCallbackQuery(token, id);
+      const watermarkedXml = applyKeyboxWatermark(keybox.xml_content, keybox);
+      await sendDocument(token, chatId, "keybox.xml", watermarkedXml, buildCaption(keybox));
+      return;
+    }
+    await answerCallbackQuery(token, id);
+  } catch (err) {
+    console.error(`[TelegramBot] Error handling callback "${data}":`, err);
   }
 }
 

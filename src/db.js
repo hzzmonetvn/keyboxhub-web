@@ -600,6 +600,21 @@ export function getKeyboxById(id) {
   return db.prepare("SELECT * FROM keyboxes WHERE id = ?").get(id);
 }
 
+export function readKeyboxManufacturer(row) {
+  if (!row) return null;
+  try {
+    return JSON.parse(row.check_result || "{}").manufacturer || null;
+  } catch {
+    return null;
+  }
+}
+
+export function getKeyboxWithManufacturer(criteria) {
+  const keybox = getKeyboxByFilter(criteria);
+  if (!keybox) return null;
+  return { ...keybox, manufacturer: readKeyboxManufacturer(keybox) };
+}
+
 export function isDownloadableKeyboxId(id) {
   return Boolean(db.prepare("SELECT 1 FROM keyboxes WHERE id = ? AND status IN ('strong', 'device')").get(id));
 }
