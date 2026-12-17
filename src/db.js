@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { analyzeKeybox, evaluateIsRkp, calculateKeyboxQualityScore, formatCanonicalKeyboxXml } from "./analyzer.js";
 import { notifyKeyboxEvent } from "./notifications.js";
-import { getSyncedDownloadUrl, isCdnEnabled } from "./cdn-storage.js";
+import { getSyncedDownloadUrl, isCdnEnabled, getProfileKeyId } from "./cdn-storage.js";
 
 let db = null;
 const changeListeners = new Set();
@@ -900,6 +900,18 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
     const name = key.manufacturer || "Unknown";
     manufacturers[name] = (manufacturers[name] || 0) + 1;
   }
+  const byId = new Map(keyboxes.map(key => [key.id, key]));
+  const profileDetail = profile => {
+    const url = getSyncedDownloadUrl({ profile });
+    if (!url) return null;
+    const id = getProfileKeyId(profile);
+    const key = id === null ? null : byId.get(id);
+    return {
+      url,
+      key_id: id,
+      manufacturer: key?.manufacturer || null
+    };
+  };
   return {
     status: overallStatus,
     total_valid: totalValid,
@@ -917,6 +929,11 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
       default: getSyncedDownloadUrl({ profile: "default" }),
       rkp: getSyncedDownloadUrl({ profile: "rkp" }),
       hw: getSyncedDownloadUrl({ profile: "hw" })
+    } : null,
+    cdn_download_details: cdnEnabled ? {
+      default: profileDetail("default"),
+      rkp: profileDetail("rkp"),
+      hw: profileDetail("hw")
     } : null,
     keyboxes
   };

@@ -11,6 +11,7 @@ const PROFILE_FILES = {
 let provider = null;
 let syncedIds = new Set();
 let syncedProfiles = new Set();
+let profileKeyIds = new Map();
 let lastSync = { at: null, ok: false, uploaded: 0, deleted: 0, error: null };
 let syncInFlight = null;
 let resyncRequested = false;
@@ -85,13 +86,23 @@ export function getCdnStatusSummary(env = process.env) {
     prefix: cfg.prefix || "",
     synced_ids: syncedIds.size,
     synced_profiles: [...syncedProfiles],
+    profile_keys: getProfileKeys(),
     last_sync: { ...lastSync }
   };
+}
+
+export function getProfileKeys() {
+  return Object.fromEntries(profileKeyIds);
+}
+
+export function getProfileKeyId(profile) {
+  return profileKeyIds.get(profile) ?? null;
 }
 
 export function resetCdnState() {
   syncedIds = new Set();
   syncedProfiles = new Set();
+  profileKeyIds = new Map();
   lastSync = { at: null, ok: false, uploaded: 0, deleted: 0, error: null };
   resyncRequested = false;
 }
@@ -342,6 +353,7 @@ export async function syncKeyboxesToCdn(env = process.env) {
         uploadTasks.push({
           kind: "profile",
           profile,
+          keyId: Number(kb.id),
           key: objectKey,
           body: provider.applyKeyboxWatermark(kb.xml_content, kb),
           headers: xmlHeaders
@@ -353,12 +365,16 @@ export async function syncKeyboxesToCdn(env = process.env) {
 
     const nextIds = new Set();
     const nextProfiles = new Set();
+    const nextProfileKeys = new Map();
 
     await runWithConcurrency(uploadTasks, 4, async (task) => {
       await s3PutObject(cfg, task.key, task.body, task.headers);
       uploaded++;
       if (task.kind === "id") nextIds.add(task.id);
-      else if (task.kind === "profile") nextProfiles.add(task.profile);
+      else if (task.kind === "profile") {
+        nextProfiles.add(task.profile);
+        nextProfileKeys.set(task.profile, task.keyId);
+      }
     });
 
     const byIdPrefix = buildObjectKey("by-id/", cfg.prefix);
@@ -378,6 +394,7 @@ export async function syncKeyboxesToCdn(env = process.env) {
 
     syncedIds = nextIds;
     syncedProfiles = nextProfiles;
+    profileKeyIds = nextProfileKeys;
 
     const statusKey = buildObjectKey("status.json", cfg.prefix);
     const statusBody = JSON.stringify(provider.getSystemStatus(), null, 2);

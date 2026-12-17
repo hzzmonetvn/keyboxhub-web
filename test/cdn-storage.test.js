@@ -171,6 +171,9 @@ test("syncKeyboxesToCdn uploads valid keyboxes, redirects /api/download, and rem
   assert.equal(statusPayload.cdn_enabled, true);
   assert.equal(statusPayload.cdn_downloads.default, "https://cdn.example.test/kb/keybox.xml");
   assert.equal(statusPayload.keyboxes[0].download_url, `https://cdn.example.test/kb/by-id/${keyId}.xml`);
+  assert.equal(statusPayload.cdn_download_details.default.url, "https://cdn.example.test/kb/keybox.xml");
+  assert.equal(statusPayload.cdn_download_details.default.key_id, keyId);
+  assert.equal(statusPayload.cdn_download_details.rkp, null);
 
   // GET /api/download redirects 302 to CDN
   const dlRedirect = await fetch(`${s.base}/api/download`, { redirect: "manual" });
