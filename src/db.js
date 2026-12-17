@@ -729,6 +729,7 @@ export function getAllKeyboxesPublic() {
       last_checked_at: r.last_checked_at,
       banned_at: r.banned_at,
       source: r.source || "user_upload",
+      manufacturer: parsedCheck.manufacturer || null,
       download_url: getSyncedDownloadUrl({ id: r.id }) || `/api/download?id=${r.id}`,
       check_summary: {
         overall: parsedCheck.overall,
@@ -886,6 +887,7 @@ export function getSystemStatus(baseUrl = "https://keybox.hzzmonet.io.vn") {
       source: r.source || "user_upload",
       uploaded_at: r.uploaded_at,
       is_rkp: isRkp,
+      manufacturer: parsedCheck.manufacturer || null,
       certificate_count: totalCerts,
       algorithms,
       certificate_details: certificateDetails

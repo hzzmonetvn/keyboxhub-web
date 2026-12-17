@@ -230,6 +230,80 @@ function parseTime(node) {
 function nodeBytes(node) { return node._source.subarray(node.start, node.end); }
 function attachSource(node, bytes) { node._source = bytes; for (const c of node.children) attachSource(c, bytes); return node; }
 
+const RKP_EXTENSION_OID = "1.3.6.1.4.1.11129.2.1.30";
+
+const CBOR_UINT = 0;
+const CBOR_NINT = 1;
+const CBOR_BYTES = 2;
+const CBOR_TEXT = 3;
+const CBOR_MAP = 5;
+
+function readCborHead(bytes, offset) {
+  const head = bytes[offset];
+  if (head === undefined) throw new Error("CBOR head out of range");
+  const major = head >> 5;
+  const additional = head & 0x1f;
+  if (additional < 24) return { major, value: additional, offset: offset + 1 };
+  const size = additional === 24 ? 1 : additional === 25 ? 2 : additional === 26 ? 4 : 0;
+  if (!size) throw new Error("Unsupported CBOR head");
+  let value = 0;
+  for (let i = 0; i < size; i++) {
+    const b = bytes[offset + 1 + i];
+    if (b === undefined) throw new Error("CBOR head out of range");
+    value = value * 256 + b;
+  }
+  return { major, value, offset: offset + 1 + size };
+}
+
+function skipCborItem(bytes, offset) {
+  const { major, value, offset: body } = readCborHead(bytes, offset);
+  if (major === CBOR_BYTES || major === CBOR_TEXT) return body + value;
+  if (major === CBOR_UINT || major === CBOR_NINT) return body;
+  if (major === CBOR_MAP) {
+    let next = body;
+    for (let i = 0; i < value * 2; i++) next = skipCborItem(bytes, next);
+    return next;
+  }
+  if (major === 4) {
+    let next = body;
+    for (let i = 0; i < value; i++) next = skipCborItem(bytes, next);
+    return next;
+  }
+  if (major === 7 && value === 20) return body;
+  throw new Error("Unsupported CBOR item");
+}
+
+/**
+ * Read the RKP manufacturer out of the attestation extension of a leaf certificate.
+ * The extension is a CBOR map; key 3 is the manufacturer name.
+ */
+export function parseRkpManufacturer(cert) {
+  const extensions = cert?.extensions;
+  if (!Array.isArray(extensions)) return null;
+  const entry = extensions.find(ext => ext.oid === RKP_EXTENSION_OID);
+  if (!entry || !entry.value?.length) return null;
+  const bytes = entry.value;
+  try {
+    const map = readCborHead(bytes, 0);
+    if (map.major !== CBOR_MAP) return null;
+    let offset = map.offset;
+    for (let i = 0; i < map.value; i++) {
+      const key = readCborHead(bytes, offset);
+      offset = key.offset;
+      if (key.major === CBOR_UINT && key.value === 3) {
+        const vendor = readCborHead(bytes, offset);
+        if (vendor.major !== CBOR_TEXT) return null;
+        const name = new TextDecoder("utf-8").decode(bytes.subarray(vendor.offset, vendor.offset + vendor.value)).trim();
+        return name || null;
+      }
+      offset = skipCborItem(bytes, offset);
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function parseCertificatePem(pem) {
   const der = pem.includes("BEGIN CERTIFICATE") ? pemToDer(pem, "CERTIFICATE") : pemToDer(pem);
   return parseCertificateDer(der);
@@ -259,6 +333,17 @@ function parseCertificateDer(der) {
   const serialBytes = trimPositive(serialNode.value);
   const sigBit = root.children[2].value;
   if (sigBit[0] !== 0) throw new Error("Unsupported signature bit string padding");
+  const extensions = [];
+  const extNode = tbs.children.at(-1);
+  if (extNode?.tag === 0xa3) {
+    for (const ext of extNode.children[0]?.children || []) {
+      const parts = ext.children || [];
+      if (parts.length < 2) continue;
+      const oid = oidFromNode(parts[0]);
+      const value = parts[parts.length - 1];
+      extensions.push({ oid, value: value.value });
+    }
+  }
   return {
     der,
     version,
@@ -279,6 +364,7 @@ function parseCertificateDer(der) {
     spkiDer: nodeBytes(spkiNode),
     tbsDer: nodeBytes(tbs),
     signatureDer: sigBit.subarray(1),
+    extensions,
   };
 }
 
@@ -416,6 +502,7 @@ export async function analyzeKeybox(xmlText, trustData, now = new Date()) {
         root: { recognized: false, label: "Unknown root certificate", level: "unknown" },
         revocation: { status: "pass", hits: [] },
         certificates: [],
+        manufacturer: null,
         errors: [],
         warnings: [],
       };
@@ -427,6 +514,7 @@ export async function analyzeKeybox(xmlText, trustData, now = new Date()) {
         const certs = key.certificatesPem.map(parseCertificatePem);
         keyOut.certificates = certs.map(certPublicView);
         if (!certs.length) throw new Error("Certificate chain is empty");
+        keyOut.manufacturer = parseRkpManufacturer(certs[0]);
         const privateKey = createPrivateKey(normalizePrivateKeyText(key.privateKeyPem));
         const leafKey = createPublicKey({ key: Buffer.from(certs[0].spkiDer), format: "der", type: "spki" });
         const challenge = randomBytes(32);
@@ -511,8 +599,10 @@ export async function analyzeKeybox(xmlText, trustData, now = new Date()) {
       result.overall = worse(result.overall, keyOut.status);
       kbOut.keys.push(keyOut);
     }
+    kbOut.manufacturer = kbOut.keys.find(key => key.manufacturer)?.manufacturer || null;
     result.keyboxes.push(kbOut);
   }
+  result.manufacturer = result.keyboxes.find(kb => kb.manufacturer)?.manufacturer || null;
 
   // Extract all leaf serials across all keyboxes
   const leafSerials = [];

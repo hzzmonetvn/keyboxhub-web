@@ -114,6 +114,7 @@ const translations = {
     btnCheckAll: "Kiểm tra lại hết",
     thId: "ID",
     thDevice: "Device ID",
+    thManufacturer: "Hãng",
     thSerial: "Số Serial",
     thAlg: "Thuật toán",
     thStatus: "Trạng thái",
@@ -320,6 +321,7 @@ const translations = {
     btnCheckAll: "Recheck all",
     thId: "ID",
     thDevice: "Device ID",
+    thManufacturer: "Manufacturer",
     thSerial: "Serial",
     thAlg: "Algorithm",
     thStatus: "Status",
@@ -857,7 +859,8 @@ function renderKeysTable() {
       const id = String(k.id);
       const src = (k.source || "").toLowerCase();
       const serial = (k.primary_serial || (k.serials && k.serials.join(" ")) || "").toLowerCase();
-      if (!dev.includes(q) && !alg.includes(q) && !id.includes(q) && !src.includes(q) && !serial.includes(q)) {
+      const mfr = (k.manufacturer || "").toLowerCase();
+      if (!dev.includes(q) && !alg.includes(q) && !id.includes(q) && !src.includes(q) && !serial.includes(q) && !mfr.includes(q)) {
         return false;
       }
     }
@@ -869,7 +872,7 @@ function renderKeysTable() {
     const emptyMsg = allKeysData.length === 0 ? t("noKeysInDb") : t("noKeysFound");
     keysTableBody.innerHTML = `
       <tr>
-        <td colspan="9" class="text-center py-4" style="color:var(--text-dim);">${emptyMsg}</td>
+        <td colspan="10" class="text-center py-4" style="color:var(--text-dim);">${emptyMsg}</td>
       </tr>
     `;
     return;
@@ -926,6 +929,7 @@ function renderKeysTable() {
             </button>
           </div>
         </td>
+        <td>${k.manufacturer ? `<small>${escapeHTML(k.manufacturer)}</small>` : '<span style="color:var(--text-dim);">—</span>'}</td>
         ${serialCell}
         <td>
           <code>${escapeHTML(k.algorithm || "rsa")}</code>
@@ -974,7 +978,7 @@ async function loadKeys() {
     console.error("Error loading keys:", err);
     keysTableBody.innerHTML = `
       <tr>
-        <td colspan="9" class="text-center py-4 text-danger">${t("connError")}: ${escapeHTML(err.message)}</td>
+        <td colspan="10" class="text-center py-4 text-danger">${t("connError")}: ${escapeHTML(err.message)}</td>
       </tr>
     `;
   }
